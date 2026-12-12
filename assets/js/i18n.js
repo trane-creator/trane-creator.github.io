@@ -21,6 +21,12 @@ export const UI = {
     openReport: 'Otevřít report',
     openFull: 'Otevřít na celou obrazovku',
     sampleNote: 'Ukázkový projekt s ilustračními daty.',
+    interactive: 'interaktivní',
+    tryIt: 'Vyzkoušet report',
+    demoHint: 'Interaktivní ukázka s ilustračními daty – klikejte na grafy, tabulky a záložky.',
+    demoLoading: 'Načítám report…',
+    demoError: 'Ukázku se nepodařilo načíst.',
+    demoErrorHint: 'Zkuste stránku obnovit.',
     nReports: ['report', 'reporty', 'reportů'],
     nAreas: ['oblast', 'oblasti', 'oblastí'],
     nTools: ['nástroj', 'nástroje', 'nástrojů'],
@@ -58,6 +64,12 @@ export const UI = {
     openReport: 'Open report',
     openFull: 'Open full screen',
     sampleNote: 'Sample project with illustrative data.',
+    interactive: 'interactive',
+    tryIt: 'Try the report',
+    demoHint: 'An interactive sample with illustrative data — click the charts, tables and tabs.',
+    demoLoading: 'Loading the report…',
+    demoError: 'The sample could not be loaded.',
+    demoErrorHint: 'Try reloading the page.',
     nReports: ['report', 'reports'],
     nAreas: ['area', 'areas'],
     nTools: ['tool', 'tools'],
@@ -96,25 +108,28 @@ export function L(value) {
   return '';
 }
 
+// Typografické minus (U+2212) místo spojovníku – v obou jazycích.
+const minus = (text) => text.replace('-', '\u2212');
+
 export function num(value, decimals = 0) {
-  return new Intl.NumberFormat(locale(), { minimumFractionDigits: decimals, maximumFractionDigits: decimals }).format(value);
+  return minus(new Intl.NumberFormat(locale(), { minimumFractionDigits: decimals, maximumFractionDigits: decimals }).format(value));
 }
 
 export function signed(value, decimals = 1) {
-  return new Intl.NumberFormat(locale(), {
+  return minus(new Intl.NumberFormat(locale(), {
     minimumFractionDigits: decimals,
     maximumFractionDigits: decimals,
     signDisplay: 'exceptZero',
-  }).format(value);
+  }).format(value));
 }
 
 export function pct(value, decimals = 1, withSign = true) {
-  return new Intl.NumberFormat(locale(), {
+  return minus(new Intl.NumberFormat(locale(), {
     style: 'percent',
     minimumFractionDigits: decimals,
     maximumFractionDigits: decimals,
     signDisplay: withSign ? 'exceptZero' : 'auto',
-  }).format(value);
+  }).format(value));
 }
 
 /** Skloňování podle čísla: cs [1, 2–4, 5+], en [1, jinak]. */

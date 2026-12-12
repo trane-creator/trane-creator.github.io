@@ -1,8 +1,8 @@
 // Generované náhledy reportů – použijí se, když report nemá vlastní obrázek (pole "image").
-// Typ náhledu se volí polem "cover": line | bars | matrix | segments | model | map | list.
+// Typ náhledu se volí polem "cover": line | bars | matrix | segments | model | map | list | chat | flow.
 // Barvy se berou z CSS (třídy .cv-*), takže náhledy fungují ve světlém i tmavém vzhledu.
 
-const KINDS = ['line', 'bars', 'matrix', 'segments', 'model', 'map', 'list'];
+const KINDS = ['line', 'bars', 'matrix', 'segments', 'model', 'map', 'list', 'chat', 'flow'];
 
 function hash(text) {
   let h = 2166136261;
@@ -156,6 +156,41 @@ const DRAW = {
     }
     return s;
   },
+};
+
+DRAW.chat = function chat(R, rnd) {
+  // otázka → odpověď s mini grafem → další otázka
+  let s = rect(R.x + R.w * 0.44, R.y, R.w * 0.56, 18, 'cv-chip-on', 9) + rect(R.x + R.w * 0.5, R.y + 7, R.w * 0.38, 4, 'cv-panel', 2);
+  const y = R.y + 26;
+  s += rect(R.x, y, R.w * 0.78, 48, 'cv-dim', 9);
+  s += rect(R.x + 10, y + 9, R.w * 0.5, 4, 'cv-muted', 2) + rect(R.x + 10, y + 17, R.w * 0.36, 4, 'cv-muted', 2);
+  const n = 7;
+  for (let i = 0; i < n; i++) {
+    const h = 6 + rnd() * 14;
+    s += column(R.x + 12 + i * 13, y + 42, 8, h, i === n - 2 ? 'cv-s2' : 'cv-s1');
+  }
+  s += rect(R.x + R.w * 0.56, y + 30, R.w * 0.16, 9, 'cv-chip', 4.5);
+  s += rect(R.x + R.w * 0.58, R.y + R.h - 14, R.w * 0.42, 14, 'cv-chip-on', 7);
+  s += dot(R.x + 8, R.y + R.h - 7, 'cv-muted', 2.5) + dot(R.x + 16, R.y + R.h - 7, 'cv-muted', 2.5) + dot(R.x + 24, R.y + R.h - 7, 'cv-muted', 2.5);
+  return s;
+};
+
+DRAW.flow = function flow(R) {
+  // zdroje → vrstvy → výstupy
+  let s = '';
+  const srcY = [R.y + 6, R.y + 32, R.y + 58];
+  const mid = R.y + R.h / 2 - 9;
+  const cols = [R.x + 40, R.x + 84, R.x + 128];
+  const outY = [R.y + 14, R.y + 52];
+  srcY.forEach((y) => { s += `<path class="cv-link" d="M${f(R.x + 26)},${f(y + 9)} C${f(R.x + 34)},${f(y + 9)} ${f(R.x + 32)},${f(mid + 9)} ${f(cols[0])},${f(mid + 9)}"/>`; });
+  for (let i = 0; i < cols.length - 1; i++) s += hline(cols[i] + 30, cols[i + 1], mid + 9, 'cv-link');
+  outY.forEach((y) => { s += `<path class="cv-link" d="M${f(cols[2] + 30)},${f(mid + 9)} C${f(cols[2] + 40)},${f(mid + 9)} ${f(cols[2] + 38)},${f(y + 9)} ${f(cols[2] + 46)},${f(y + 9)}"/>`; });
+  srcY.forEach((y) => { s += rect(R.x, y, 26, 18, 'cv-dim', 5) + rect(R.x + 6, y + 7, 14, 4, 'cv-muted', 2); });
+  ['cv-bar', 'cv-s3', 'cv-s2'].forEach((cls, i) => {
+    s += rect(cols[i], mid, 30, 18, 'cv-dim', 5) + rect(cols[i] + 6, mid + 6, 18, 6, cls, 3);
+  });
+  outY.forEach((y, i) => { s += rect(cols[2] + 46, y, 30, 18, i ? 'cv-fact' : 'cv-dim', 5) + rect(cols[2] + 52, y + 7, 18, 4, i ? 'cv-s1' : 'cv-muted', 2); });
+  return s;
 };
 
 function sidePanel(S, rnd) {

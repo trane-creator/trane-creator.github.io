@@ -6,6 +6,8 @@ import { L, ui, plural } from './i18n.js';
 import { coverSVG } from './covers.js';
 
 const HASH = '#r/';
+// Interaktivní ukázky v assets/js/demo/ (pole "demo" v data/reports.js). Jiné hodnoty se ignorují.
+const DEMOS = new Set(['sales', 'qlik', 'finance', 'platform', 'agent', 'aiready']);
 
 function slug(text) {
   return String(text)
@@ -59,6 +61,7 @@ function normalize(list) {
         sample: Boolean(r.sample),
         cover: typeof r.cover === 'string' ? r.cover : '',
         metrics: Array.isArray(r.metrics) ? r.metrics.filter((m) => m && m.value) : [],
+        demo: DEMOS.has(r.demo) ? r.demo : '',
       };
     });
 }
@@ -99,6 +102,37 @@ export function initGallery() {
   let firstRender = true;
   let openId = null;
   let returnFocus = null;
+  let unmountDemo = null;
+  let demoToken = 0;
+
+  function stopDemo() {
+    demoToken++;
+    if (unmountDemo) {
+      try {
+        unmountDemo();
+      } catch (e) {
+        /* ukázka se už odpojila */
+      }
+      unmountDemo = null;
+    }
+  }
+
+  function loadDemo(report, host) {
+    const token = ++demoToken;
+    const u = ui();
+    import(`./demo/${report.demo}.js`)
+      .then((mod) => {
+        if (token !== demoToken || !host.isConnected) return;
+        host.removeAttribute('aria-busy');
+        host.replaceChildren();
+        unmountDemo = mod.mount(host);
+      })
+      .catch(() => {
+        if (token !== demoToken) return;
+        host.removeAttribute('aria-busy');
+        host.replaceChildren(el('div', { class: 'state', role: 'alert' }, el('strong', {}, u.demoError), u.demoErrorHint));
+      });
+  }
 
   /* ---------- statistiky a filtry ---------- */
   function renderStats() {
@@ -145,7 +179,8 @@ export function initGallery() {
     const media = el('div', { class: 'rcard-media' }, thumb(report));
     const badges = el('div', { class: 'rcard-badges' });
     badges.append(report.category ? el('span', { class: 'tag' }, L(report.category)) : el('span'));
-    if (report.sample) badges.append(el('span', { class: 'tag tag-sample' }, u.sample));
+    if (report.demo) badges.append(el('span', { class: 'tag tag-sample is-live' }, report.sample ? `${u.sample} · ${u.interactive}` : u.interactive));
+    else if (report.sample) badges.append(el('span', { class: 'tag tag-sample' }, u.sample));
     media.append(badges);
 
     const meta = [report.year, report.tools.slice(0, 3).join(' · ')].filter(Boolean).join('  /  ');
@@ -158,7 +193,7 @@ export function initGallery() {
       featured && report.details.length
         ? el('ul', { class: 'rcard-points' }, ...report.details.slice(0, 3).map((d) => el('li', {}, L(d))))
         : null,
-      el('span', { class: 'rcard-cta' }, u.details, icon('arrow-right'))
+      el('span', { class: 'rcard-cta' }, report.demo ? u.tryIt : u.details, icon('arrow-right'))
     );
     a.append(media, body);
     a.addEventListener('click', (e) => {
@@ -201,6 +236,8 @@ export function initGallery() {
   /* ---------- detail reportu ---------- */
   function buildDialog(report) {
     const u = ui();
+    stopDemo();
+    dialog.classList.toggle('has-app', Boolean(report.demo));
     const closeBtn = el('button', { type: 'button', class: 'icon-btn', 'aria-label': u.close, title: u.close }, icon('close'));
     closeBtn.addEventListener('click', close);
 
@@ -208,12 +245,16 @@ export function initGallery() {
       'div',
       { class: 'rd-tags' },
       report.category ? el('span', { class: 'tag' }, L(report.category)) : null,
-      report.sample ? el('span', { class: 'tag tag-sample' }, u.sample) : null,
+      report.sample ? el('span', { class: `tag tag-sample${report.demo ? ' is-live' : ''}` }, report.demo ? `${u.sample} · ${u.interactive}` : u.sample) : null,
       report.year ? el('span', { class: 'rd-year' }, String(report.year)) : null
     );
 
-    const media = el('div', { class: 'rd-media' });
-    if (report.embed) {
+    let media = el('div', { class: 'rd-media' });
+    if (report.demo) {
+      const appHost = el('div', { class: 'rd-app', 'aria-busy': 'true' }, el('div', { class: 'rd-app-loading' }, el('span', { class: 'rd-spinner', 'aria-hidden': 'true' }), u.demoLoading));
+      media = el('div', { class: 'rd-live' }, el('p', { class: 'rd-live-hint' }, el('span', { class: 'rd-live-dot', 'aria-hidden': 'true' }), u.demoHint), appHost);
+      loadDemo(report, appHost);
+    } else if (report.embed) {
       media.append(el('iframe', { src: report.embed, title: L(report.title), loading: 'lazy', allowfullscreen: true, referrerpolicy: 'strict-origin-when-cross-origin' }));
     } else {
       if (!report.image) media.classList.add('is-cover');
@@ -262,11 +303,11 @@ export function initGallery() {
   function open(id, trigger) {
     const report = reports.find((r) => r.id === id);
     if (!report) return;
+    cancelClose(); // rychlé znovuotevření během zavírací animace
     returnFocus = trigger || document.activeElement;
     openId = id;
     buildDialog(report);
     if (!dialog.open) {
-      dialog.classList.remove('is-closing');
       dialog.showModal();
       document.documentElement.classList.add('dialog-open');
     }
@@ -275,10 +316,20 @@ export function initGallery() {
     if (location.hash !== HASH + id) history.replaceState(null, '', HASH + id);
   }
 
-  function finishClose() {
-    if (!dialog.open) return;
+  // Zavírání s animací: časovač je pojistka, kdyby animationend nepřišel.
+  // Obojí se ruší, jinak by starý časovač zavřel nově otevřený dialog.
+  let closeTimer = 0;
+  function onCloseEnd(e) {
+    if (e.target === dialog) finishClose();
+  }
+  function cancelClose() {
+    clearTimeout(closeTimer);
+    dialog.removeEventListener('animationend', onCloseEnd);
     dialog.classList.remove('is-closing');
-    dialog.close();
+  }
+  function finishClose() {
+    cancelClose();
+    if (dialog.open) dialog.close();
   }
 
   function close() {
@@ -288,13 +339,8 @@ export function initGallery() {
       return;
     }
     dialog.classList.add('is-closing');
-    const onEnd = (e) => {
-      if (e.target !== dialog) return;
-      dialog.removeEventListener('animationend', onEnd);
-      finishClose();
-    };
-    dialog.addEventListener('animationend', onEnd);
-    setTimeout(finishClose, 320);
+    dialog.addEventListener('animationend', onCloseEnd);
+    closeTimer = setTimeout(finishClose, 320);
   }
 
   dialog.addEventListener('cancel', (e) => {
@@ -307,6 +353,8 @@ export function initGallery() {
   dialog.addEventListener('close', () => {
     document.documentElement.classList.remove('dialog-open');
     openId = null;
+    stopDemo();
+    dialog.classList.remove('has-app');
     dialog.replaceChildren();
     if (location.hash.startsWith(HASH)) history.replaceState(null, '', `${location.pathname}${location.search}#reporty`);
     if (returnFocus && returnFocus.isConnected) returnFocus.focus({ preventScroll: true });
