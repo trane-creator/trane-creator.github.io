@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="cs" data-lang="cs">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Jméno Příjmení — Data Analyst · Power BI portfolio</title>
+  <meta name="description" content="Portfolio datového analytika: Power BI reporty, datové modely a cesta k datové architektuře.">
+  <meta name="author" content="Jméno Příjmení">
+  <meta name="theme-color" content="#f3f5f9" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#070b14" media="(prefers-color-scheme: dark)">
+
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Jméno Příjmení — Data Analyst">
+  <meta property="og:description" content="Power BI reporty, datové modely a datová architektura.">
+  <meta property="og:url" content="https://trane-creator.github.io/">
+  <meta property="og:image" content="https://trane-creator.github.io/assets/img/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+  <link rel="preload" href="assets/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/instrument-serif-latin-400-italic.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/css/style.css">
+
+  <script>
+    /* Okamžité nastavení jazyka a vzhledu – zabrání probliknutí stránky. */
+    (function () {
+      var d = document.documentElement;
+      d.className += ' js';
+      try {
+        var lang = localStorage.getItem('lang');
+        if (lang !== 'cs' && lang !== 'en') {
+          var nav = (navigator.languages && navigator.languages[0]) || navigator.language || 'cs';
+          lang = /^(cs|sk)\b/i.test(nav) ? 'cs' : 'en';
+        }
+        d.setAttribute('data-lang', lang);
+        d.setAttribute('lang', lang);
+        var theme = localStorage.getItem('theme');
+        if (theme !== 'light' && theme !== 'dark') {
+          theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        }
+        d.setAttribute('data-theme', theme);
+      } catch (e) {
+        d.setAttribute('data-theme', 'dark');
+      }
+    })();
+  </script>
+  <script src="data/reports.js" defer></script>
+  <script type="module" src="assets/js/main.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main"><span lang="cs">Přeskočit na obsah</span><span lang="en">Skip to content</span></a>
+  <div class="progress" aria-hidden="true"><span></span></div>
+
+  <!-- Sada ikon (používají se přes <use href="#i-…">) -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-arrow-up-right" viewBox="0 0 24 24"><path d="M7 17 17 7M8.5 7H17v8.5"/></symbol>
+    <symbol id="i-arrow-up" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6 6 6M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.5 14.2A8.5 8.5 0 1 1 9.8 3.5a6.8 6.8 0 0 0 10.7 10.7Z"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+    <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m3.5 7 8.5 6 8.5-6"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2.5"/><path d="M15 9V5.5A2.5 2.5 0 0 0 12.5 3h-7A2.5 2.5 0 0 0 3 5.5v7A2.5 2.5 0 0 0 5.5 15H9"/></symbol>
+    <symbol id="i-linkedin" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M8 10.5V16M8 7.5v.01M12 16v-5.5M12 13a2.5 2.5 0 0 1 5 0v3"/></symbol>
+    <symbol id="i-github" viewBox="0 0 24 24"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.4 5.4 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></symbol>
+    <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3.5 13.9 9l5.6 1.9-5.6 1.9L12 18.5l-1.9-5.7-5.6-1.9L10.1 9Z"/><path d="M19 3v3M17.5 4.5h3"/></symbol>
+    <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2"/></symbol>
+    <symbol id="i-database" viewBox="0 0 24 24"><ellipse cx="12" cy="5.5" rx="8" ry="3"/><path d="M4 5.5v6c0 1.66 3.58 3 8 3s8-1.34 8-3v-6"/><path d="M4 11.5v6c0 1.66 3.58 3 8 3s8-1.34 8-3v-6"/></symbol>
+    <symbol id="i-model" viewBox="0 0 24 24"><rect x="8.5" y="8.5" width="7" height="7" rx="1.6"/><rect x="2.5" y="2.5" width="5" height="5" rx="1.3"/><rect x="16.5" y="2.5" width="5" height="5" rx="1.3"/><rect x="2.5" y="16.5" width="5" height="5" rx="1.3"/><rect x="16.5" y="16.5" width="5" height="5" rx="1.3"/><path d="m7.5 7.5 1 1M16.5 7.5l-1 1M7.5 16.5l1-1M16.5 16.5l-1-1"/></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24"><path d="M3.5 3.5v17h17"/><path d="m7.5 15 3.5-4 3 2.5 5-6.5"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 19.5 6v5.5c0 4.4-3.2 8.2-7.5 9.5-4.3-1.3-7.5-5.1-7.5-9.5V6Z"/><path d="m9 12 2 2 4-4"/></symbol>
+    <symbol id="i-funnel" viewBox="0 0 24 24"><path d="M3.5 4.5h17l-6.5 8v5.5l-4 2v-7.5Z"/></symbol>
+    <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5Z"/><path d="m3 13 9 5 9-5"/></symbol>
+    <symbol id="i-pie" viewBox="0 0 24 24"><path d="M12 3.5A8.5 8.5 0 1 0 20.5 12H12Z"/><path d="M15 3.9A8.5 8.5 0 0 1 20.1 9H15Z"/></symbol>
+  </svg>
+
+  <!-- ============ NAVIGACE ============ -->
+  <header class="nav" id="nav">
+    <div class="wrap nav-inner">
+      <a class="brand" href="#top">
+        <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
+          <rect class="bm-bg" x=".5" y=".5" width="31" height="31" rx="9.5"/>
+          <rect class="bm-1" x="8" y="16" width="4" height="8" rx="1.5"/>
+          <rect class="bm-2" x="14" y="11.5" width="4" height="12.5" rx="1.5"/>
+          <rect class="bm-3" x="20" y="7" width="4" height="17" rx="1.5"/>
+        </svg>
+        <span class="brand-text">Jméno Příjmení</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Menu">
+        <a href="#reporty"><span lang="cs">Reporty</span><span lang="en">Reports</span></a>
+        <a href="#pristup"><span lang="cs">Přístup</span><span lang="en">Approach</span></a>
+        <a href="#toolbox">Toolbox</a>
+        <a href="#kontakt"><span lang="cs">Kontakt</span><span lang="en">Contact</span></a>
+      </nav>
+
+      <div class="nav-tools">
+        <div class="seg" role="group" aria-label="Jazyk / Language">
+          <button type="button" data-set-lang="cs" aria-pressed="true">CS</button>
+          <button type="button" data-set-lang="en" aria-pressed="false">EN</button>
+        </div>
+        <button class="icon-btn" type="button" id="themeToggle" aria-label="Přepnout vzhled">
+          <svg class="i i-sun" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-sun"/></svg>
+          <svg class="i i-moon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-moon"/></svg>
+        </button>
+        <button class="icon-btn menu-btn" type="button" id="menuToggle" aria-expanded="false" aria-controls="mobileMenu" aria-label="Otevřít menu">
+          <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-menu"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <nav class="mobile-menu" id="mobileMenu" aria-label="Menu" hidden>
+      <a href="#reporty"><span><span lang="cs">Reporty</span><span lang="en">Reports</span></span><small>01</small></a>
+      <a href="#pristup"><span><span lang="cs">Přístup</span><span lang="en">Approach</span></span><small>02</small></a>
+      <a href="#toolbox"><span>Toolbox</span><small>03</small></a>
+      <a href="#kontakt"><span><span lang="cs">Kontakt</span><span lang="en">Contact</span></span><small>04</small></a>
+    </nav>
+  </header>
+
+  <main id="main">
+    <!-- ============ ÚVOD ============ -->
+    <section class="hero" id="top">
+      <div class="hero-bg" aria-hidden="true">
+        <div class="hero-glow"></div>
+        <div class="hero-grid"></div>
+        <canvas class="ridges" id="ridges"></canvas>
+      </div>
+
+      <div class="wrap hero-inner">
+        <div class="hero-copy">
+          <p class="pill hero-anim" style="--i:0"><span class="pulse" aria-hidden="true"></span>Data Analyst · Power BI · Data Architecture</p>
+
+          <h1 class="hero-title hero-anim" style="--i:1">
+            <span lang="cs">Proměňuju data <span class="nowrap">v&nbsp;<em>rozhodnutí<svg class="swash" viewBox="0 0 300 24" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M4 15C58 7 128 4 196 8s86 7 100 1"/></svg></em><span class="dot">.</span></span></span>
+            <span lang="en">I turn data into <span class="nowrap"><em>decisions<svg class="swash" viewBox="0 0 300 24" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M4 15C58 7 128 4 196 8s86 7 100 1"/></svg></em><span class="dot">.</span></span></span>
+          </h1>
+
+          <p class="lead hero-lead hero-anim" style="--i:2">
+            <span lang="cs">Navrhuju reporty, datové modely a procesy, kterým lidé věří. Od surových dat přes čistý model až po přehled, který odpoví na správnou otázku.</span>
+            <span lang="en">I design reports, data models and processes people trust — from raw data through a clean model to an overview that answers the right question.</span>
+          </p>
+
+          <div class="cta-row hero-anim" style="--i:3">
+            <a class="btn btn-primary" href="#reporty">
+              <span lang="cs">Prohlédnout reporty</span><span lang="en">Explore reports</span>
+              <svg class="i i-arrow" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow-right"/></svg>
+            </a>
+            <a class="btn btn-ghost" href="#kontakt"><span lang="cs">Kontakt</span><span lang="en">Get in touch</span></a>
+          </div>
+
+          <dl class="hero-meta hero-anim" style="--i:4">
+            <div>
+              <dt><span lang="cs">Zaměření</span><span lang="en">Focus</span></dt>
+              <dd><span lang="cs">Power BI &amp; datové modely</span><span lang="en">Power BI &amp; data models</span></dd>
+            </div>
+            <div>
+              <dt><span lang="cs">Směr</span><span lang="en">Heading to</span></dt>
+              <dd><span lang="cs">Datová architektura</span><span lang="en">Data architecture</span></dd>
+            </div>
+            <div>
+              <dt><span lang="cs">Princip</span><span lang="en">Principle</span></dt>
+              <dd><span lang="cs">Jasnost před složitostí</span><span lang="en">Clarity over complexity</span></dd>
+            </div>
+          </dl>
+        </div>
+
+        <!-- Ukázkový dashboard (ilustrační data) -->
+        <div class="hero-visual hero-anim" style="--i:3">
+          <div class="dash spot" id="dash">
+            <div class="dash-head">
+              <div>
+                <p class="dash-title"><span lang="cs">Přehled výkonnosti</span><span lang="en">Performance overview</span></p>
+                <p class="dash-sub"><span class="dot-ok" aria-hidden="true"></span><span lang="cs">Ilustrační data</span><span lang="en">Illustrative data</span></p>
+              </div>
+              <div class="seg seg-sm" role="group" aria-label="Rok / Year">
+                <button type="button" data-year="2025" aria-pressed="false">2025</button>
+                <button type="button" data-year="2026" aria-pressed="true">2026</button>
+              </div>
+            </div>
+
+            <div class="kpis">
+              <div class="kpi" data-kpi="revenue">
+                <p class="kpi-label"><span lang="cs">Tržby</span><span lang="en">Revenue</span></p>
+                <p class="kpi-value">0</p>
+                <p class="kpi-delta"></p>
+                <svg class="spark" aria-hidden="true"></svg>
+              </div>
+              <div class="kpi" data-kpi="margin">
+                <p class="kpi-label"><span lang="cs">Hrubá marže</span><span lang="en">Gross margin</span></p>
+                <p class="kpi-value">0</p>
+                <p class="kpi-delta"></p>
+                <svg class="spark" aria-hidden="true"></svg>
+              </div>
+              <div class="kpi" data-kpi="customers">
+                <p class="kpi-label"><span lang="cs">Aktivní zákazníci</span><span lang="en">Active customers</span></p>
+                <p class="kpi-value">0</p>
+                <p class="kpi-delta"></p>
+                <svg class="spark" aria-hidden="true"></svg>
+              </div>
+            </div>
+
+            <figure class="chart-fig">
+              <figcaption class="chart-cap">
+                <span><span lang="cs">Měsíční tržby, mil. Kč</span><span lang="en">Monthly revenue, CZK M</span></span>
+                <span class="mono"><span class="hint-mouse"><span lang="cs">← → nebo myší</span><span lang="en">← → or hover</span></span><span class="hint-touch"><span lang="cs">táhněte prstem</span><span lang="en">drag to explore</span></span></span>
+              </figcaption>
+              <div class="chart" id="heroChart" tabindex="0" role="group" aria-describedby="heroTable"
+                   data-label-cs="Interaktivní graf měsíčních tržeb" data-label-en="Interactive monthly revenue chart"></div>
+              <table class="sr-only" id="heroTable"></table>
+            </figure>
+
+            <div class="mix">
+              <p class="mix-head"><span lang="cs">Tržby podle kanálu</span><span lang="en">Revenue by channel</span></p>
+              <div class="segbar" id="segbar"></div>
+              <ul class="legend" id="mixLegend"></ul>
+            </div>
+          </div>
+
+          <div class="float float-insight">
+            <span class="float-icon" aria-hidden="true"><svg class="i" viewBox="0 0 24 24"><use href="#i-spark"/></svg></span>
+            <div>
+              <p class="float-kicker">Insight</p>
+              <p class="float-text" id="insightText"></p>
+            </div>
+          </div>
+
+          <div class="float float-model" aria-hidden="true">
+            <p class="float-kicker"><span lang="cs">Datový model</span><span lang="en">Data model</span></p>
+            <svg class="ss" viewBox="0 0 168 100">
+              <g class="ss-links"><path d="M84 50 28 18"/><path d="M84 50 140 18"/><path d="M84 50 28 82"/><path d="M84 50 140 82"/></g>
+              <rect class="ss-dim" x="4" y="8" width="48" height="20" rx="6"/>
+              <rect class="ss-dim" x="116" y="8" width="48" height="20" rx="6"/>
+              <rect class="ss-dim" x="4" y="72" width="48" height="20" rx="6"/>
+              <rect class="ss-dim" x="116" y="72" width="48" height="20" rx="6"/>
+              <rect class="ss-fact" x="54" y="37" width="60" height="26" rx="7"/>
+              <text class="ss-t ss-tf" x="84" y="53" lang="cs">Prodeje</text><text class="ss-t ss-tf" x="84" y="53" lang="en">Sales</text>
+              <text class="ss-t" x="28" y="21" lang="cs">Datum</text><text class="ss-t" x="28" y="21" lang="en">Date</text>
+              <text class="ss-t" x="140" y="21" lang="cs">Produkt</text><text class="ss-t" x="140" y="21" lang="en">Product</text>
+              <text class="ss-t" x="28" y="85" lang="cs">Zákazník</text><text class="ss-t" x="28" y="85" lang="en">Customer</text>
+              <text class="ss-t" x="140" y="85">Region</text>
+            </svg>
+            <p class="float-cap"><span lang="cs">1 fakt · 4 dimenze</span><span lang="en">1 fact · 4 dimensions</span></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Pás nástrojů -->
+    <div class="marquee" aria-hidden="true">
+      <div class="marquee-track">
+        <ul>
+          <li>Power BI</li><li>DAX</li><li>Power Query (M)</li><li>SQL</li><li>Data Modeling</li><li>Star Schema</li>
+          <li>Data Storytelling</li><li>SharePoint</li><li>Microsoft 365</li><li>Power Automate</li><li>Microsoft Fabric</li><li>Data Governance</li><li>Azure</li>
+        </ul>
+        <ul>
+          <li>Power BI</li><li>DAX</li><li>Power Query (M)</li><li>SQL</li><li>Data Modeling</li><li>Star Schema</li>
+          <li>Data Storytelling</li><li>SharePoint</li><li>Microsoft 365</li><li>Power Automate</li><li>Microsoft Fabric</li><li>Data Governance</li><li>Azure</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- ============ 01 REPORTY ============ -->
+    <section class="section" id="reporty" aria-labelledby="reportsTitle">
+      <div class="wrap">
+        <header class="section-head">
+          <div class="reveal">
+            <p class="kicker"><b>01</b><i></i><span lang="cs">Reporty</span><span lang="en">Reports</span></p>
+            <h2 class="h2" id="reportsTitle">
+              <span lang="cs">Reporty, které <em>vyprávějí</em> příběh</span>
+              <span lang="en">Reports that <em>tell</em> a story</span>
+            </h2>
+          </div>
+          <div class="reveal" style="--d:120ms">
+            <p class="lead">
+              <span lang="cs">Výběr z mé práce. Každý report začíná otázkou, na kterou má odpovědět. Kliknutím na kartu zobrazíte detail.</span>
+              <span lang="en">A selection of my work. Every report starts with the question it needs to answer. Open a card to see the details.</span>
+            </p>
+            <p class="stats" id="reportStats"></p>
+          </div>
+        </header>
+
+        <div class="filters reveal" id="reportFilters" role="group" aria-label="Filtr / Filter"></div>
+        <div class="report-grid" id="reportGrid"></div>
+      </div>
+    </section>
+
+    <!-- ============ 02 PŘÍSTUP ============ -->
+    <section class="section" id="pristup" aria-labelledby="approachTitle">
+      <div class="wrap approach">
+        <div class="approach-head reveal">
+          <p class="kicker"><b>02</b><i></i><span lang="cs">Přístup</span><span lang="en">Approach</span></p>
+          <h2 class="h2" id="approachTitle">
+            <span lang="cs">Od otázky <em>k rozhodnutí</em></span>
+            <span lang="en">From question <em>to decision</em></span>
+          </h2>
+          <p class="lead">
+            <span lang="cs">Každý projekt prochází stejnou cestou – od pochopení problému po řešení, které běží samo.</span>
+            <span lang="en">Every project follows the same path — from understanding the problem to a solution that runs on its own.</span>
+          </p>
+          <blockquote class="quote">
+            <span lang="cs">„Dobrý report neodpovídá na všechno. Odpovídá na správnou otázku.“</span>
+            <span lang="en">“A good report doesn’t answer everything. It answers the right question.”</span>
+          </blockquote>
+        </div>
+
+        <ol class="timeline" id="timeline">
+          <li class="step reveal">
+            <span class="step-node"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-target"/></svg></span>
+            <div class="step-body">
+              <p class="step-num">01</p>
+              <h3><span lang="cs">Otázka</span><span lang="en">Question</span></h3>
+              <p>
+                <span lang="cs">Začínám tím, co se má rozhodnout – ne tím, jaká data zrovna máme. Jasné zadání ušetří desítky iterací.</span>
+                <span lang="en">I start with the decision to be made — not with whatever data happens to be available. A clear brief saves dozens of iterations.</span>
+              </p>
+            </div>
+          </li>
+          <li class="step reveal">
+            <span class="step-node"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-database"/></svg></span>
+            <div class="step-body">
+              <p class="step-num">02</p>
+              <h3>Data</h3>
+              <p>
+                <span lang="cs">Napojení, čištění a transformace v Power Query a SQL. Opakovatelně a automaticky, bez ručního kopírování.</span>
+                <span lang="en">Connecting, cleaning and transforming data in Power Query and SQL. Repeatable and automated — no manual copy-paste.</span>
+              </p>
+            </div>
+          </li>
+          <li class="step reveal">
+            <span class="step-node"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-model"/></svg></span>
+            <div class="step-body">
+              <p class="step-num">03</p>
+              <h3>Model</h3>
+              <p>
+                <span lang="cs">Hvězdicové schéma, jasné vazby a DAX míry, kterým se dá věřit. Dobrý model je polovina reportu.</span>
+                <span lang="en">A star schema, clear relationships and DAX measures you can trust. A good model is half the report.</span>
+              </p>
+            </div>
+          </li>
+          <li class="step reveal">
+            <span class="step-node"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-chart"/></svg></span>
+            <div class="step-body">
+              <p class="step-num">04</p>
+              <h3><span lang="cs">Příběh</span><span lang="en">Story</span></h3>
+              <p>
+                <span lang="cs">Report, který vede pohled: hlavní číslo, kontext a detail na vyžádání. Méně grafů, víc odpovědí.</span>
+                <span lang="en">A report that guides the eye: the headline number, context and detail on demand. Fewer charts, more answers.</span>
+              </p>
+            </div>
+          </li>
+          <li class="step reveal">
+            <span class="step-node"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-shield"/></svg></span>
+            <div class="step-body">
+              <p class="step-num">05</p>
+              <h3><span lang="cs">Provoz</span><span lang="en">Run</span></h3>
+              <p>
+                <span lang="cs">Dokumentace, governance, automatický refresh a jasné vlastnictví – aby vše fungovalo i za rok.</span>
+                <span lang="en">Documentation, governance, scheduled refresh and clear ownership — so it still works a year from now.</span>
+              </p>
+            </div>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- ============ 03 TOOLBOX ============ -->
+    <section class="section" id="toolbox" aria-labelledby="toolboxTitle">
+      <div class="wrap">
+        <header class="section-head">
+          <div class="reveal">
+            <p class="kicker"><b>03</b><i></i>Toolbox</p>
+            <h2 class="h2" id="toolboxTitle">
+              <span lang="cs">Nástroje, se kterými <em>tvořím</em></span>
+              <span lang="en">The tools I <em>build</em> with</span>
+            </h2>
+          </div>
+          <div class="reveal" style="--d:120ms">
+            <p class="lead">
+              <span lang="cs">Microsoft stack od Power BI po SharePoint – a směr, kterým rostu: moderní datová platforma.</span>
+              <span lang="en">The Microsoft stack from Power BI to SharePoint — and where I’m growing: the modern data platform.</span>
+            </p>
+            <p class="learning-note"><span class="ln-swatch" aria-hidden="true"></span><span lang="cs">Čárkovaně = právě se učím</span><span lang="en">Dashed = currently learning</span></p>
+          </div>
+        </header>
+
+        <div class="bento">
+          <article class="tool-card spot reveal">
+            <div class="tool-top">
+              <span class="tool-icon"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-pie"/></svg></span>
+              <h3><span lang="cs">Vizualizace &amp; BI</span><span lang="en">Visualization &amp; BI</span></h3>
+            </div>
+            <p>
+              <span lang="cs">Reporty a dashboardy, které se čtou samy – s důrazem na srozumitelnost, výkon a konzistentní design.</span>
+              <span lang="en">Reports and dashboards that read themselves — with a focus on clarity, performance and consistent design.</span>
+            </p>
+            <ul class="chips">
+              <li>Power BI</li><li>DAX</li><li>Report design</li><li>Data storytelling</li><li>Excel</li>
+            </ul>
+          </article>
+
+          <article class="tool-card c-indigo spot reveal" style="--d:90ms">
+            <div class="tool-top">
+              <span class="tool-icon"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-funnel"/></svg></span>
+              <h3><span lang="cs">Příprava dat</span><span lang="en">Data preparation</span></h3>
+            </div>
+            <p>
+              <span lang="cs">Spolehlivé datové toky z nejrůznějších zdrojů – od Excelu a SharePointu po databáze.</span>
+              <span lang="en">Reliable data flows from all kinds of sources — from Excel and SharePoint to databases.</span>
+            </p>
+            <ul class="chips">
+              <li>Power Query (M)</li><li>SQL</li><li>Dataflows</li><li><span lang="cs">SharePoint listy</span><span lang="en">SharePoint lists</span></li><li>Excel</li>
+            </ul>
+          </article>
+
+          <article class="tool-card c-amber spot reveal">
+            <div class="tool-top">
+              <span class="tool-icon"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-model"/></svg></span>
+              <h3><span lang="cs">Modelování &amp; architektura</span><span lang="en">Modeling &amp; architecture</span></h3>
+            </div>
+            <p>
+              <span lang="cs">Sémantické modely, které škálují, a architektura, která počítá s růstem.</span>
+              <span lang="en">Semantic models that scale and an architecture built for growth.</span>
+            </p>
+            <ul class="chips">
+              <li><span lang="cs">Hvězdicové schéma</span><span lang="en">Star schema</span></li>
+              <li><span lang="cs">Dimenzionální modelování</span><span lang="en">Dimensional modeling</span></li>
+              <li>Data governance</li>
+              <li><span lang="cs">Dokumentace</span><span lang="en">Documentation</span></li>
+              <li class="is-learning"><span lang="cs">Architektonické vzory</span><span lang="en">Architecture patterns</span></li>
+            </ul>
+          </article>
+
+          <article class="tool-card spot reveal" style="--d:90ms">
+            <div class="tool-top">
+              <span class="tool-icon"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-layers"/></svg></span>
+              <h3><span lang="cs">Platforma</span><span lang="en">Platform</span></h3>
+            </div>
+            <p>
+              <span lang="cs">Microsoft 365 jako základ – a postupný krok k moderní datové platformě.</span>
+              <span lang="en">Microsoft 365 as the foundation — and a gradual step towards a modern data platform.</span>
+            </p>
+            <ul class="chips">
+              <li>Power BI Service</li><li>Microsoft 365</li><li>SharePoint</li><li>Power Automate</li>
+              <li class="is-learning">Microsoft Fabric</li><li class="is-learning">Azure</li>
+            </ul>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 04 KONTAKT ============ -->
+    <section class="section" id="kontakt" aria-labelledby="contactTitle">
+      <div class="wrap">
+        <div class="contact-card reveal">
+          <p class="kicker"><b>04</b><i></i><span lang="cs">Kontakt</span><span lang="en">Contact</span></p>
+          <h2 class="contact-title" id="contactTitle">
+            <span lang="cs">Máte data, která by měla <em>mluvit</em>?</span>
+            <span lang="en">Got data that should <em>speak</em>?</span>
+          </h2>
+          <p class="lead">
+            <span lang="cs">Ozvěte se – probereme report, datový model nebo celou datovou architekturu.</span>
+            <span lang="en">Get in touch — let’s talk about a report, a data model or an entire data architecture.</span>
+          </p>
+          <div class="contact-actions">
+            <!-- ZMĚŇTE: e-mail na dvou místech (href a data-email) -->
+            <a class="btn btn-primary" href="mailto:jmeno@example.com">
+              <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-mail"/></svg>
+              <span lang="cs">Napsat e-mail</span><span lang="en">Send an email</span>
+            </a>
+            <button class="btn btn-ghost copy-btn" type="button" id="copyEmail" data-email="jmeno@example.com"
+                    data-label-cs="Zkopírovat e-mail" data-label-en="Copy email address" aria-label="Zkopírovat e-mail">
+              <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-copy"/></svg>
+              <span class="mono">jmeno@example.com</span>
+            </button>
+          </div>
+          <ul class="socials">
+            <!-- ZMĚŇTE: odkaz na váš LinkedIn profil -->
+            <li><a class="social" href="https://www.linkedin.com/in/vas-profil" target="_blank" rel="noopener">
+              <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-linkedin"/></svg>LinkedIn</a></li>
+            <li><a class="social" href="https://github.com/trane-creator" target="_blank" rel="noopener">
+              <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-github"/></svg>GitHub</a></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ============ PATIČKA ============ -->
+  <footer class="footer">
+    <div class="wrap footer-inner">
+      <a class="brand" href="#top">
+        <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
+          <rect class="bm-bg" x=".5" y=".5" width="31" height="31" rx="9.5"/>
+          <rect class="bm-1" x="8" y="16" width="4" height="8" rx="1.5"/>
+          <rect class="bm-2" x="14" y="11.5" width="4" height="12.5" rx="1.5"/>
+          <rect class="bm-3" x="20" y="7" width="4" height="17" rx="1.5"/>
+        </svg>
+        <span>Jméno Příjmení</span>
+      </a>
+      <p class="footer-note">© <span id="year">2026</span> · <span lang="cs">Postaveno s péčí o data · hostováno na GitHub Pages</span><span lang="en">Built with care for data · hosted on GitHub Pages</span></p>
+      <a class="social" href="#top">
+        <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow-up"/></svg>
+        <span lang="cs">Nahoru</span><span lang="en">Back to top</span>
+      </a>
+    </div>
+  </footer>
+
+  <dialog class="rdialog" id="reportDialog" aria-labelledby="rdTitle"></dialog>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
