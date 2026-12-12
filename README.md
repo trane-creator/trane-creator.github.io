@@ -115,7 +115,9 @@ assets/css/style.css    vzhled – barvy jsou nahoře v sekci TOKENY (světlý i
 assets/js/              skripty (dashboard v úvodu, galerie, animace, jazyk, vzhled)
 assets/js/demo/         interaktivní ukázky reportů + ilustrační data
 assets/css/demo.css     vzhled interaktivních ukázek
-assets/fonts/           písma Inter, Instrument Serif, JetBrains Mono (licence SIL OFL)
+assets/css/themes/      náhled designových stylů (Editorial, Aurora, Nordic) – dočasné
+assets/fonts/           písma Inter, Instrument Serif, JetBrains Mono a písma náhledových
+                        stylů: Newsreader, Geist, Fraunces (licence SIL OFL)
 assets/img/             ikona webu a náhledový obrázek pro sdílení (og.png)
 .nojekyll               GitHub Pages použije soubory tak, jak jsou (bez Jekyllu)
 ```
@@ -132,6 +134,9 @@ assets/img/             ikona webu a náhledový obrázek pro sdílení (og.png)
   takže web nevolá Google Fonts ani jiné externí služby.
 - Respektuje systémový světlý/tmavý režim a nastavení „omezit pohyb“. Volbu jazyka a vzhledu si pamatuje v prohlížeči.
 - Detail reportu má vlastní odkaz (`…/#r/id-reportu`), který lze poslat dál.
+- **Náhled stylů:** odkaz `…/?design` zobrazí panel pro přepínání mezi čtyřmi styly
+  (`?design=editorial`, `aurora`, `nordic` otevře rovnou konkrétní). Volba platí jen v daném
+  prohlížeči, ostatní návštěvníci vidí výchozí styl. Po výběru se nepoužité styly a písma smažou.
 - Licence písem: `assets/fonts/LICENSE-*.txt`. Ikona GitHubu vychází z Lucide (ISC).
 
 - Web: https://trane-creator.github.io

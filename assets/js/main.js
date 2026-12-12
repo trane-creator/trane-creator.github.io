@@ -5,6 +5,7 @@ import { setLang, getLang, ui } from './i18n.js';
 import { initRidges } from './ridges.js';
 import { initDashboard } from './dashboard.js';
 import { initGallery } from './gallery.js';
+import { initStyles } from './style-switcher.js';
 
 const root = document.documentElement;
 
@@ -65,6 +66,7 @@ function initTheme() {
     if (!stored) apply(e.matches ? 'dark' : 'light', false);
   });
   document.addEventListener('langchange', syncLabel);
+  document.addEventListener('stylechange', syncMeta);
   syncMeta();
   syncLabel();
 }
@@ -174,6 +176,7 @@ function initCopy() {
 safe('lang', initLang);
 safe('theme', initTheme);
 safe('nav', initNav);
+safe('styles', initStyles);
 safe('reveal', initReveal);
 safe('spotlight', initSpotlight);
 safe('copy', initCopy);
