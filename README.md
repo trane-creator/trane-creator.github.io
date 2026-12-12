@@ -109,3 +109,5 @@ assets/img/             ikona webu a náhledový obrázek pro sdílení (og.png)
 - Respektuje systémový světlý/tmavý režim a nastavení „omezit pohyb“. Volbu jazyka a vzhledu si pamatuje v prohlížeči.
 - Detail reportu má vlastní odkaz (`…/#r/id-reportu`), který lze poslat dál.
 - Licence písem: `assets/fonts/LICENSE-*.txt`. Ikona GitHubu vychází z Lucide (ISC).
+
+- Web: https://trane-creator.github.io
