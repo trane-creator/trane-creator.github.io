@@ -6,8 +6,8 @@
   <title>Tomáš Vinter — Data Analyst · Power BI, Qlik a datová architektura</title>
   <meta name="description" content="Portfolio datového analytika: interaktivní reporty v Power BI a Qliku, datové modely a sklady, Microsoft Fabric a Azure a AI v reportingu.">
   <meta name="author" content="Tomáš Vinter">
-  <meta name="theme-color" content="#f3f5f9" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#070b14" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#f5f5fb" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#05060d" media="(prefers-color-scheme: dark)">
 
   <meta property="og:type" content="website">
   <meta property="og:title" content="Tomáš Vinter — Data Analyst">
@@ -20,15 +20,10 @@
 
   <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
-  <link rel="preload" href="assets/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="assets/fonts/instrument-serif-latin-400-italic.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/geist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/geist-latin-ext-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="assets/css/style.css">
   <link rel="stylesheet" href="assets/css/demo.css">
-  <!-- Náhled designových stylů (po výběru stylu se nepoužité soubory smažou) -->
-  <link rel="stylesheet" href="assets/css/themes/base.css">
-  <link rel="stylesheet" href="assets/css/themes/editorial.css">
-  <link rel="stylesheet" href="assets/css/themes/aurora.css">
-  <link rel="stylesheet" href="assets/css/themes/nordic.css">
 
   <script>
     /* Okamžité nastavení jazyka a vzhledu – zabrání probliknutí stránky. */
@@ -51,25 +46,6 @@
       } catch (e) {
         d.setAttribute('data-theme', 'dark');
       }
-      /* Náhled designových stylů: zapíná se odkazem ?design (volitelně ?design=aurora).
-         Volba platí jen v tomto prohlížeči; ostatní návštěvníci vidí výchozí styl. */
-      var styles = ['classic', 'editorial', 'aurora', 'nordic'];
-      var style = 'classic';
-      var m = /[?&]design(?:=([a-z]+))?(?:&|#|$)/.exec(location.search);
-      var preview = !!m;
-      var picked = m && m[1] && styles.indexOf(m[1]) > -1 ? m[1] : null;
-      try {
-        if (m) localStorage.setItem('designPreview', '1');
-        if (picked) localStorage.setItem('style', picked);
-        if (localStorage.getItem('designPreview') === '1') {
-          preview = true;
-          var stored = localStorage.getItem('style');
-          if (styles.indexOf(stored) > -1) style = stored;
-        }
-      } catch (e) { /* soukromé okno: náhled jen pro tuto stránku */ }
-      if (picked) style = picked;
-      if (preview) d.setAttribute('data-preview', '');
-      d.setAttribute('data-style', style);
     })();
   </script>
   <script src="data/reports.js" defer></script>
@@ -153,7 +129,6 @@
     <section class="hero" id="top">
       <div class="hero-bg" aria-hidden="true">
         <div class="hero-glow"></div>
-        <div class="hero-grid"></div>
         <canvas class="ridges" id="ridges"></canvas>
       </div>
 
@@ -382,7 +357,7 @@
             <a class="ai-link" href="#r/ai-agent"><span lang="cs">Vyzkoušet AI agenta</span><span lang="en">Try the AI agent</span><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
           </article>
 
-          <article class="tool-card ai-card c-indigo spot reveal" style="--d:90ms">
+          <article class="tool-card ai-card c-gold spot reveal" style="--d:90ms">
             <div class="tool-top">
               <span class="tool-icon"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-funnel"/></svg></span>
               <h3><span lang="cs">Data připravená pro AI</span><span lang="en">AI-ready data</span></h3>
@@ -401,7 +376,7 @@
             <a class="ai-link" href="#r/ai-ready-data"><span lang="cs">Projít přípravu dat</span><span lang="en">Walk through the prep</span><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
           </article>
 
-          <article class="tool-card ai-card c-amber spot reveal" style="--d:180ms">
+          <article class="tool-card ai-card c-violet spot reveal" style="--d:180ms">
             <div class="tool-top">
               <span class="tool-icon"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-shield"/></svg></span>
               <h3><span lang="cs">Důvěra a governance</span><span lang="en">Trust and governance</span></h3>
@@ -542,7 +517,7 @@
             </ul>
           </article>
 
-          <article class="tool-card c-indigo spot reveal" style="--d:90ms">
+          <article class="tool-card c-gold spot reveal" style="--d:90ms">
             <div class="tool-top">
               <span class="tool-icon"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-funnel"/></svg></span>
               <h3><span lang="cs">Příprava dat</span><span lang="en">Data preparation</span></h3>
@@ -556,7 +531,7 @@
             </ul>
           </article>
 
-          <article class="tool-card c-amber spot reveal">
+          <article class="tool-card c-violet spot reveal">
             <div class="tool-top">
               <span class="tool-icon"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-model"/></svg></span>
               <h3><span lang="cs">Modely &amp; datové sklady</span><span lang="en">Models &amp; data warehouses</span></h3>
@@ -596,7 +571,7 @@
             </ul>
           </article>
 
-          <article class="tool-card tool-wide c-indigo spot reveal">
+          <article class="tool-card tool-wide c-gold spot reveal">
             <div class="tool-top">
               <span class="tool-icon"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-layers"/></svg></span>
               <h3><span lang="cs">Cloud &amp; datová platforma</span><span lang="en">Cloud &amp; data platform</span></h3>

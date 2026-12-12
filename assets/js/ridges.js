@@ -1,14 +1,20 @@
 // „Datová krajina“ v pozadí úvodu – pomalu se vlnící hřebeny (canvas).
-// Jedna linka je zvýrazněná: insight, který vystoupí ze šumu.
+// Linky mají barvy Aurory (--wave-1 až --wave-3), které se zleva doprava a podle hloubky
+// pomalu přelévají. Jedna linka svítí: insight, který vystoupí ze šumu.
 // Při omezení pohybu (prefers-reduced-motion) se vykreslí jen jednou, bez animace.
 
 import { reducedMotion } from './util.js';
 
 const LINES = 24;
 const POINTS = 120;
+const STOPS = 13; // body barevného přechodu na každé lince
 const seed = (n) => {
   const x = Math.sin(n * 12.9898) * 43758.5453;
   return x - Math.floor(x);
+};
+const rgb = (value, fallback) => {
+  const parts = String(value || '').split(',').map((v) => parseFloat(v));
+  return parts.length === 3 && parts.every((v) => Number.isFinite(v)) ? parts : fallback;
 };
 
 export function initRidges(canvas) {
@@ -27,11 +33,26 @@ export function initRidges(canvas) {
   function readColors() {
     const cs = getComputedStyle(document.documentElement);
     return {
-      line: cs.getPropertyValue('--ridge').trim() || '47, 179, 166',
-      accent: cs.getPropertyValue('--ridge-accent').trim() || '242, 166, 62',
-      bg: cs.getPropertyValue('--bg').trim() || '#070b14',
-      k: parseFloat(cs.getPropertyValue('--ridge-alpha')) || 1,
+      palette: [
+        rgb(cs.getPropertyValue('--wave-1'), [0, 144, 177]),
+        rgb(cs.getPropertyValue('--wave-2'), [120, 80, 218]),
+        rgb(cs.getPropertyValue('--wave-3'), [214, 70, 140]),
+      ],
+      k: parseFloat(cs.getPropertyValue('--wave-alpha')) || 1,
     };
+  }
+
+  /** Barva tam a zpět azurová → fialová → růžová → fialová → azurová (u se opakuje po 1).
+   *  Růžová nikdy nepřechází přímo do azurové, takže mezi nimi nevznikne šedá. */
+  function paletteAt(u) {
+    const p = colors.palette;
+    const f01 = ((u % 1) + 1) % 1;
+    const v = (1 - Math.abs(2 * f01 - 1)) * (p.length - 1);
+    const i = Math.min(Math.floor(v), p.length - 2);
+    const f = v - i;
+    const a = p[i];
+    const b = p[i + 1];
+    return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f];
   }
 
   const now = () => (performance.now() - start) / 1000;
@@ -42,7 +63,21 @@ export function initRidges(canvas) {
     const gap = h / (LINES + 1.5);
     const amp = Math.min(h * 0.55, 300);
     const accentLine = LINES - 8;
-    const fadeEnd = w > 1100 ? 0.55 : 0.2;
+    // vlevo (za textem) linky slábnou, aby nerušily čtení; na úzké obrazovce je text nad vlnami
+    const [fadeFrom, fadeTo] = w > 1100 ? [0.36, 0.68] : [0, 0.2];
+    const fadeAt = (x) => {
+      const f = Math.min(1, Math.max(0, (x - fadeFrom) / (fadeTo - fadeFrom)));
+      return 0.08 + 0.92 * f * f * (3 - 2 * f);
+    };
+    const strokeFor = (depth, alpha) => {
+      const g = ctx.createLinearGradient(0, 0, w, 0);
+      for (let k = 0; k < STOPS; k++) {
+        const x = k / (STOPS - 1);
+        const [r, gr, b] = paletteAt(x * 0.45 + depth * 1.2 + t * 0.02);
+        g.addColorStop(x, `rgba(${r | 0}, ${gr | 0}, ${b | 0}, ${(alpha * fadeAt(x)).toFixed(3)})`);
+      }
+      return g;
+    };
 
     for (let i = 0; i < LINES; i++) {
       const s = seeds[i];
@@ -59,31 +94,34 @@ export function initRidges(canvas) {
         ys[j] = base - Math.max(0, envelope * (0.62 + 0.38 * noise)) * lineAmp;
       }
 
-      // výplň pod linkou zakryje hřebeny za ní
+      // plocha pod linkou vymaže hřebeny za ní; plátno zůstane průhledné, takže záře pod ním prosvítá
       ctx.beginPath();
       ctx.moveTo(0, ys[0]);
       for (let j = 1; j <= POINTS; j++) ctx.lineTo((j / POINTS) * w, ys[j]);
       ctx.lineTo(w, base + 1);
       ctx.lineTo(0, base + 1);
       ctx.closePath();
-      ctx.fillStyle = colors.bg;
+      ctx.globalCompositeOperation = 'destination-out';
+      ctx.fillStyle = '#000';
       ctx.fill();
+      ctx.globalCompositeOperation = 'source-over';
 
       ctx.beginPath();
       ctx.moveTo(0, ys[0]);
       for (let j = 1; j <= POINTS; j++) ctx.lineTo((j / POINTS) * w, ys[j]);
-      const accent = i === accentLine;
-      const rgb = accent ? colors.accent : colors.line;
-      const alpha = (accent ? 0.85 : 0.1 + depth * 0.34) * colors.k;
-      // vlevo (za textem) linky slábnou, aby nerušily čtení
-      const fade = ctx.createLinearGradient(0, 0, w, 0);
-      fade.addColorStop(0, `rgba(${rgb}, ${alpha * 0.08})`);
-      fade.addColorStop(fadeEnd * 0.55, `rgba(${rgb}, ${alpha * 0.3})`);
-      fade.addColorStop(fadeEnd, `rgba(${rgb}, ${alpha})`);
-      fade.addColorStop(1, `rgba(${rgb}, ${alpha})`);
-      ctx.strokeStyle = fade;
-      ctx.lineWidth = accent ? 1.6 : 1;
-      ctx.stroke();
+      if (i === accentLine) {
+        // zářící linka: široký průsvitný tah a přes něj ostrý
+        ctx.strokeStyle = strokeFor(depth, 0.22 * colors.k);
+        ctx.lineWidth = 7;
+        ctx.stroke();
+        ctx.strokeStyle = strokeFor(depth, 1);
+        ctx.lineWidth = 1.8;
+        ctx.stroke();
+      } else {
+        ctx.strokeStyle = strokeFor(depth, Math.min(1, (0.22 + depth * 0.48) * colors.k));
+        ctx.lineWidth = 1;
+        ctx.stroke();
+      }
     }
   }
 

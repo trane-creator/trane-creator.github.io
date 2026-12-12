@@ -5,7 +5,7 @@ import { setLang, getLang, ui } from './i18n.js';
 import { initRidges } from './ridges.js';
 import { initDashboard } from './dashboard.js';
 import { initGallery } from './gallery.js';
-import { initStyles } from './style-switcher.js';
+import { initMotion } from './motion.js';
 
 const root = document.documentElement;
 
@@ -66,7 +66,6 @@ function initTheme() {
     if (!stored) apply(e.matches ? 'dark' : 'light', false);
   });
   document.addEventListener('langchange', syncLabel);
-  document.addEventListener('stylechange', syncMeta);
   syncMeta();
   syncLabel();
 }
@@ -173,10 +172,16 @@ function initCopy() {
   });
 }
 
+// zbytky dřívějšího náhledu stylů (odkaz ?design) se už nepoužívají
+safe('cleanup', () => {
+  try {
+    ['designPreview', 'style', 'designPanel'].forEach((key) => localStorage.removeItem(key));
+  } catch (e) { /* soukromé okno */ }
+});
 safe('lang', initLang);
 safe('theme', initTheme);
 safe('nav', initNav);
-safe('styles', initStyles);
+safe('motion', initMotion);
 safe('reveal', initReveal);
 safe('spotlight', initSpotlight);
 safe('copy', initCopy);

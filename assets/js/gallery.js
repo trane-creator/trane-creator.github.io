@@ -350,13 +350,20 @@ export function initGallery() {
   dialog.addEventListener('click', (e) => {
     if (e.target === dialog) close();
   });
+  // Událost close přichází až po chvíli (v Chromiu i ~150 ms po dialog.close()). Když se mezitím
+  // otevřel další report, úklid by ho vymazal – proto se při otevřeném dialogu nic neuklízí.
   dialog.addEventListener('close', () => {
+    if (dialog.open) return;
+    const closedId = openId;
     document.documentElement.classList.remove('dialog-open');
     openId = null;
     stopDemo();
     dialog.classList.remove('has-app');
     dialog.replaceChildren();
-    if (location.hash.startsWith(HASH)) history.replaceState(null, '', `${location.pathname}${location.search}#reporty`);
+    // adresu vrátí jen tehdy, když pořád ukazuje na zavřený report (jinak už vede na další)
+    if (closedId && decodeURIComponent(location.hash) === HASH + closedId) {
+      history.replaceState(null, '', `${location.pathname}${location.search}#reporty`);
+    }
     if (returnFocus && returnFocus.isConnected) returnFocus.focus({ preventScroll: true });
   });
 
@@ -364,7 +371,7 @@ export function initGallery() {
     const hash = decodeURIComponent(location.hash || '');
     if (hash.startsWith(HASH)) {
       const id = hash.slice(HASH.length);
-      if (id !== openId) open(id);
+      if (id !== openId || !dialog.open) open(id);
     } else if (dialog.open) {
       close();
     }
