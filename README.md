@@ -135,7 +135,7 @@ akcent `--accent`, barvy vln v úvodu jsou `--wave-1` až `--wave-3`.
 - Detail reportu má vlastní odkaz (`…/#r/id-reportu`), který lze poslat dál.
 - Vlny v úvodu kreslí `assets/js/ridges.js` (canvas). Při nastavení „omezit pohyb“ se nehýbou.
 - Dřívější náhled čtyř stylů (Analytický, Editorial, Aurora, Nordic) zůstává v historii gitu
-  pod tagem `design-styles-preview`.
+  jako commit `3275b98`: https://github.com/trane-creator/trane-creator.github.io/tree/3275b98
 - Licence písem: `assets/fonts/LICENSE-*.txt`. Ikona GitHubu vychází z Lucide (ISC).
 
 - Web: https://trane-creator.github.io
