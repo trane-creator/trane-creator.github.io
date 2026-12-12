@@ -1,6 +1,7 @@
 # trane-creator.github.io
 
-Osobní portfolio datového analytika: Power BI reporty, datové modely a datová architektura.
+Osobní portfolio datového analytika: interaktivní reporty v Power BI a Qliku, datové modely a sklady,
+Microsoft Fabric a Azure a AI v reportingu.
 Statický web (HTML, CSS, JavaScript) bez build kroku, hostovaný zdarma na **GitHub Pages**.
 
 Web: **https://trane-creator.github.io**
@@ -25,7 +26,8 @@ Web: **https://trane-creator.github.io**
 |---|---|---|
 | E-mail | `index.html` (sekce Kontakt, 3×) | `jmeno@example.com` |
 | LinkedIn | `index.html` (sekce Kontakt) | `vas-profil` |
-| Texty o vás | `index.html` (úvod, přístup, toolbox) | dvojice `<span lang="cs">` / `<span lang="en">` |
+| Texty o vás | `index.html` (úvod, AI v reportingu, přístup, toolbox) | dvojice `<span lang="cs">` / `<span lang="en">` |
+| Štítky „právě se učím“ | `index.html` (toolbox) | `class="is-learning"` – smazáním se z čárkovaného štítku stane běžný |
 | Reporty | `data/reports.js` | viz kapitola 3 |
 
 Každý text na stránce je ve dvou jazycích vedle sebe:
@@ -61,9 +63,30 @@ Upravte obě verze, aby přepínač CS/EN dával smysl.
 5. **Commit changes**. Za 1–2 minuty je report na webu.
 
 Když report nemá obrázek, web vykreslí vlastní grafický náhled (pole `cover`: `line`, `bars`, `matrix`,
-`segments`, `model`, `map`, `list`).
+`segments`, `model`, `map`, `list`, `chat`, `flow`).
 
-Ukázkové reporty mají `sample: true` a štítek „Ukázka“. Až přidáte vlastní, ukázky smažte.
+Ukázkové reporty mají `sample: true` a štítek „Ukázka“. Až přidáte vlastní, můžete ukázky smazat
+(nebo si je nechat jako ukázku dovedností – jsou označené jako ilustrační).
+
+### Interaktivní ukázky
+
+Šest ukázek má pole `demo` – v detailu se místo obrázku spustí proklikatelný report:
+
+| `demo` | Co ukazuje |
+|---|---|
+| `sales` | Power BI report: křížové filtrování, matice, hvězdicový model, DAX |
+| `qlik` | Qlik Sense: asociativní výběry, set analysis, load skript s QVD |
+| `finance` | Plán vs. skutečnost: vodopád odchylek, gold vrstva skladu v T-SQL |
+| `platform` | Datová platforma dnes / Fabric / Azure: lineage, governance, migrace |
+| `agent` | Simulace AI agenta nad modelem: RLS, postup odpovědi, odmítnutí predikce |
+| `aiready` | Příprava dat pro AI: názvy, popisy, synonyma, čištění, testovací otázky |
+
+- Kód ukázek je v `assets/js/demo/`, ilustrační data generuje `assets/js/demo/data.js`
+  (vždy stejná čísla, žádná skutečná data). Vzhled je v `assets/css/demo.css`.
+- AI agent je **simulace v prohlížeči** – nevolá žádný jazykový model ani API a nepotřebuje klíč.
+  Skutečný agent by potřeboval backend (např. Azure Functions + Azure OpenAI / Microsoft Foundry,
+  nebo Fabric data agent); API klíč nikdy nepatří do statického webu.
+- Vlastní report bez pole `demo` funguje jako dřív (obrázek, odkaz, Power BI embed).
 
 **Když se reporty nezobrazí:** v `data/reports.js` je syntaktická chyba (chybějící čárka, závorka
 nebo uvozovka). Web to oznámí přímo v sekci Reporty.
@@ -90,6 +113,8 @@ data/reports.js         seznam reportů  ← sem přidáváte práci
 assets/reports/         náhledy reportů (obrázky)
 assets/css/style.css    vzhled – barvy jsou nahoře v sekci TOKENY (světlý i tmavý režim)
 assets/js/              skripty (dashboard v úvodu, galerie, animace, jazyk, vzhled)
+assets/js/demo/         interaktivní ukázky reportů + ilustrační data
+assets/css/demo.css     vzhled interaktivních ukázek
 assets/fonts/           písma Inter, Instrument Serif, JetBrains Mono (licence SIL OFL)
 assets/img/             ikona webu a náhledový obrázek pro sdílení (og.png)
 .nojekyll               GitHub Pages použije soubory tak, jak jsou (bez Jekyllu)

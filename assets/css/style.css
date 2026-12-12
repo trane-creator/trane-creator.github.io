@@ -661,6 +661,7 @@ html[data-theme="light"] .i-sun { display: none; }
   color: var(--text-3);
 }
 .hero-meta dd { font-size: 14.5px; font-weight: 550; line-height: 1.35; color: var(--text); }
+.hero-meta dd small { display: block; margin-top: 5px; font-size: 12.5px; font-weight: 450; line-height: 1.4; color: var(--text-3); }
 
 /* ---------- 8. Dashboard v úvodu ---------- */
 .hero-visual { position: relative; padding: 84px 0 44px; }
@@ -836,7 +837,7 @@ html[data-theme="light"] .i-sun { display: none; }
   -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
   mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
 }
-.marquee-track { display: flex; width: max-content; animation: marquee 55s linear infinite; }
+.marquee-track { display: flex; width: max-content; animation: marquee 78s linear infinite; }
 .marquee:hover .marquee-track { animation-play-state: paused; }
 .marquee ul { display: flex; align-items: center; margin: 0; padding: 0; list-style: none; }
 .marquee li {
@@ -1138,6 +1139,133 @@ html.dialog-open { overflow: hidden; }
 .step h3 { margin-top: 9px; font-size: clamp(1.25rem, 1.1rem + .5vw, 1.5rem); letter-spacing: -.025em; }
 .step p { max-width: 46ch; margin-top: 8px; color: var(--text-2); }
 
+/* ---------- 13b. AI v reportingu ---------- */
+.ai { overflow: clip; }
+.ai::before {
+  content: "";
+  position: absolute;
+  inset: 8% -10% auto;
+  z-index: -1;
+  height: 70%;
+  pointer-events: none;
+  background:
+    radial-gradient(40% 50% at 20% 40%, color-mix(in oklab, var(--indigo) 10%, transparent), transparent 70%),
+    radial-gradient(36% 46% at 82% 62%, color-mix(in oklab, var(--teal) 9%, transparent), transparent 70%);
+}
+
+/* cesta otázky: čtyři kroky se spojnicí */
+.ai-flow {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 26px;
+  margin: 0 0 22px;
+  padding: 0;
+  list-style: none;
+}
+.ai-step {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 20px 20px 18px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: color-mix(in oklab, var(--surface) 88%, transparent);
+  box-shadow: var(--shadow);
+}
+.ai-step + .ai-step::before,
+.ai-step + .ai-step::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  pointer-events: none;
+}
+.ai-step + .ai-step::before {
+  right: 100%;
+  width: 26px;
+  height: 2px;
+  margin-top: -1px;
+  background: linear-gradient(90deg, var(--line-strong), var(--teal));
+}
+.ai-step + .ai-step::after {
+  right: calc(100% + 1px);
+  width: 7px;
+  height: 7px;
+  margin-top: -4px;
+  border: solid var(--teal);
+  border-width: 2px 2px 0 0;
+  transform: rotate(45deg);
+}
+.ai-step-n { margin: 0 0 12px; font: 600 11px/1 var(--font-mono); letter-spacing: .14em; color: var(--amber-ink); }
+.ai-step h3 { font-size: 17px; letter-spacing: -.02em; }
+.ai-step-text { margin: 6px 0 14px; font-size: 14px; line-height: 1.5; color: var(--text-2); }
+.ai-step-code {
+  align-self: flex-start;
+  max-width: 100%;
+  margin: auto 0 0;
+  padding: 6px 10px;
+  border-radius: 9px;
+  background: var(--surface-2);
+  color: var(--teal-ink);
+  font: 500 12px/1.45 var(--font-mono);
+  font-variant-ligatures: none;
+  overflow-wrap: anywhere;
+}
+.ai-step.is-answer {
+  border-color: color-mix(in oklab, var(--teal) 45%, var(--line));
+  box-shadow: var(--shadow), 0 0 0 4px color-mix(in oklab, var(--teal) 10%, transparent);
+}
+.ai-step.is-answer .ai-step-code { background: color-mix(in oklab, var(--teal) 12%, var(--surface-2)); }
+
+/* tři pilíře */
+.ai-pillars { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+.ai-card { display: flex; flex-direction: column; }
+.ai-list { display: grid; gap: 10px; margin: 20px 0 0; padding: 0; list-style: none; font-size: 14.5px; line-height: 1.45; color: var(--text-2); }
+.ai-list li { display: flex; align-items: flex-start; gap: 12px; }
+.ai-list li::before {
+  content: "";
+  flex: none;
+  width: 6px;
+  height: 11px;
+  margin: 2px 4px 0 4px;
+  border: solid var(--c-ink);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+.tool-card .ai-context { max-width: none; margin-top: 18px; font: 500 11.5px/1.6 var(--font-mono); letter-spacing: .02em; color: var(--text-3); }
+.ai-context span { margin-right: 6px; color: var(--text-2); }
+.ai-link {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 22px;
+  color: var(--c-ink);
+  font-size: 14.5px;
+  font-weight: 600;
+  text-decoration: none;
+}
+.ai-link .i { width: 16px; height: 16px; transition: transform .35s var(--ease-out); }
+.ai-link:focus-visible { outline: 2px solid var(--c-ink); outline-offset: 4px; border-radius: 6px; }
+@media (hover: hover) { .ai-link:hover { text-decoration: underline; text-underline-offset: 4px; } .ai-link:hover .i { transform: translateX(3px); } }
+
+.ai-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  max-width: 900px;
+  margin: 24px 0 0;
+  padding: 14px 18px;
+  border: 1px dashed var(--line-strong);
+  border-radius: 16px;
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--text-2);
+}
+.ai-note b { font-weight: 600; color: var(--text); }
+.ai-note-dot { width: 8px; height: 8px; flex: none; margin-top: 7px; border-radius: 50%; background: var(--amber-ui); box-shadow: 0 0 0 4px color-mix(in oklab, var(--amber-ui) 18%, transparent); }
+
 /* ---------- 14. Toolbox ---------- */
 .bento { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
 .tool-card {
@@ -1178,6 +1306,10 @@ html.dialog-open { overflow: hidden; }
 .tool-card h3 { font-size: clamp(1.15rem, 1.05rem + .4vw, 1.35rem); letter-spacing: -.025em; }
 .tool-card p { max-width: 46ch; margin-top: 16px; font-size: 15.5px; color: var(--text-2); }
 .tool-card .chips { margin-top: 22px; }
+.tool-card.tool-wide { grid-column: 1 / -1; }
+.tool-groups { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px 26px; margin-top: 24px; }
+.tool-group { margin: 0 0 10px; font: 500 11px/1.2 var(--font-mono); letter-spacing: .14em; text-transform: uppercase; color: var(--text-3); }
+.tool-card .tool-groups .chips { margin-top: 0; }
 .learning-note { display: inline-flex; align-items: center; gap: 10px; margin-top: 16px; font-size: 13px; color: var(--text-3); }
 .learning-note .ln-swatch { width: 28px; height: 16px; flex: none; border: 1px dashed var(--text-3); border-radius: 999px; }
 
@@ -1300,6 +1432,10 @@ html.dialog-open { overflow: hidden; }
   .hero-inner { grid-template-columns: minmax(0, 1fr); }
   .hero-visual { width: 100%; max-width: 680px; margin-inline: auto; }
   .report-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ai-flow { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ai-step:nth-child(3)::before, .ai-step:nth-child(3)::after { display: none; }
+  .ai-pillars { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .ai-pillars .ai-card:last-child { grid-column: 1 / -1; }
   .rcard.is-featured { grid-column: auto; grid-row: auto; }
   .rcard.is-featured .rcard-media { flex: none; aspect-ratio: 16 / 10; min-height: 0; }
   .rcard.is-featured .rcard-media::before { content: none; }
@@ -1321,6 +1457,9 @@ html.dialog-open { overflow: hidden; }
   .float { position: relative; inset: auto; width: auto; margin-top: 12px; animation: none; }
   .float-model { display: none; }
   .bento { grid-template-columns: minmax(0, 1fr); }
+  .tool-groups { grid-template-columns: minmax(0, 1fr); }
+  .ai-pillars { grid-template-columns: minmax(0, 1fr); }
+  .ai-pillars .ai-card:last-child { grid-column: auto; }
   .rd-grid { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 680px) {
@@ -1349,8 +1488,13 @@ html.dialog-open { overflow: hidden; }
   .chart-fig { padding: 12px 10px 4px; }
   .cta-row .btn { flex: 1 1 auto; }
   .rd-metrics { grid-template-columns: minmax(0, 1fr); }
+  .ai-flow { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  .ai-step + .ai-step::before { top: auto; right: auto; bottom: 100%; left: 30px; width: 2px; height: 24px; margin: 0; background: linear-gradient(180deg, var(--line-strong), var(--teal)); }
+  .ai-step + .ai-step::after { top: auto; right: auto; bottom: calc(100% + 1px); left: 27px; margin: 0; transform: rotate(135deg); }
+  .ai-step:nth-child(3)::before, .ai-step:nth-child(3)::after { display: block; }
 }
 @media (max-width: 420px) {
   .brand-text { display: none; }
   .pill { font-size: 10.5px; letter-spacing: .01em; padding-inline: 11px 12px; }
+  .pill-more { display: none; }
 }

@@ -106,7 +106,7 @@ function initNav() {
 
   // zvýraznění aktivní sekce v menu
   const links = qsa('.nav-links a');
-  const sections = ['top', 'reporty', 'pristup', 'toolbox', 'kontakt'].map((id) => document.getElementById(id)).filter(Boolean);
+  const sections = ['top', 'reporty', 'ai', 'pristup', 'toolbox', 'kontakt'].map((id) => document.getElementById(id)).filter(Boolean);
   if ('IntersectionObserver' in window) {
     const io = new IntersectionObserver((entries) => {
       for (const entry of entries) {
