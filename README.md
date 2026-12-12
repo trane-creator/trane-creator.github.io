@@ -23,7 +23,6 @@ Web: **https://trane-creator.github.io**
 
 | Co | Kde | Hledejte text |
 |---|---|---|
-| Jméno | `index.html` (název stránky, navigace, patička) | `Jméno Příjmení` |
 | E-mail | `index.html` (sekce Kontakt, 3×) | `jmeno@example.com` |
 | LinkedIn | `index.html` (sekce Kontakt) | `vas-profil` |
 | Texty o vás | `index.html` (úvod, přístup, toolbox) | dvojice `<span lang="cs">` / `<span lang="en">` |
