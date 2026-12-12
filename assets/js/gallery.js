@@ -155,6 +155,9 @@ export function initGallery() {
       meta ? el('p', { class: 'rcard-meta' }, meta) : null,
       el('h3', { class: 'rcard-title' }, L(report.title)),
       report.summary ? el('p', { class: 'rcard-summary' }, L(report.summary)) : null,
+      featured && report.details.length
+        ? el('ul', { class: 'rcard-points' }, ...report.details.slice(0, 3).map((d) => el('li', {}, L(d))))
+        : null,
       el('span', { class: 'rcard-cta' }, u.details, icon('arrow-right'))
     );
     a.append(media, body);

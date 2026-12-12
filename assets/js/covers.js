@@ -3,7 +3,6 @@
 // Barvy se berou z CSS (třídy .cv-*), takže náhledy fungují ve světlém i tmavém vzhledu.
 
 const KINDS = ['line', 'bars', 'matrix', 'segments', 'model', 'map', 'list'];
-let counter = 0;
 
 function hash(text) {
   let h = 2166136261;
@@ -175,14 +174,11 @@ export function coverSVG(seedText = 'report', kind = '') {
   const h = hash(String(seedText));
   const rnd = random(h);
   const type = KINDS.includes(kind) ? kind : KINDS[h % KINDS.length];
-  const id = `cv${h.toString(36)}x${counter++}`;
   const W = 400;
   const H = 250;
 
   const parts = [
     `<svg class="cover-svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">`,
-    `<defs><radialGradient id="${id}" cx="0.88" cy="0" r="0.95"><stop offset="0" class="cv-glow-a"/><stop offset="1" class="cv-glow-b"/></radialGradient></defs>`,
-    `<rect class="cv-bg" width="${W}" height="${H}"/><rect width="${W}" height="${H}" fill="url(#${id})"/>`,
     rect(22, 26, 356, 260, 'cv-panel', 12),
     rect(38, 42, 86, 8, 'cv-ink', 4),
     rect(38, 56, 54, 6, 'cv-muted', 3),

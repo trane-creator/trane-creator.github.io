@@ -907,12 +907,16 @@ html[data-theme="light"] .i-sun { display: none; }
   text-decoration: none;
   transition: transform .55s var(--ease-out), box-shadow .55s var(--ease-out), border-color .3s;
 }
+.rcard-media, .rd-media {
+  background:
+    radial-gradient(90% 110% at 95% -10%, color-mix(in oklab, var(--teal) 17%, transparent), transparent 62%),
+    var(--surface-2);
+}
 .rcard-media {
   position: relative;
   aspect-ratio: 16 / 10;
   overflow: hidden;
   border-bottom: 1px solid var(--line);
-  background: var(--surface-2);
 }
 .rcard-media > img, .rcard-media > svg {
   width: 100%;
@@ -942,7 +946,39 @@ html[data-theme="light"] .i-sun { display: none; }
 }
 .rcard.is-featured { grid-column: span 2; grid-row: span 2; }
 .rcard.is-featured .rcard-media { flex: 1; aspect-ratio: auto; min-height: 300px; }
+.rcard.is-featured .rcard-media::before,
+.rd-media.is-cover::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(var(--dot) 1px, transparent 1.4px);
+  background-size: 22px 22px;
+  -webkit-mask-image: linear-gradient(to bottom, #000, transparent 75%);
+  mask-image: linear-gradient(to bottom, #000, transparent 75%);
+}
+.rcard.is-featured .rcard-media > svg,
+.rcard.is-featured .rcard-media > img {
+  position: absolute;
+  left: 0; bottom: 0;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 10;
+  transform-origin: 50% 100%;
+}
+.rcard.is-featured .rcard-media > img {
+  left: 7%;
+  width: 86%;
+  object-fit: cover;
+  object-position: top;
+  border: 1px solid var(--line-strong);
+  border-bottom: 0;
+  border-radius: 14px 14px 0 0;
+  box-shadow: var(--shadow-lg);
+}
 .rcard.is-featured .rcard-body { flex: none; }
+.rcard-points { display: grid; gap: 8px; margin: 4px 0 6px; padding: 0; list-style: none; }
+.rcard-points li { position: relative; padding-left: 22px; font-size: 14.5px; line-height: 1.5; color: var(--text-2); }
+.rcard-points li::before { content: ""; position: absolute; left: 0; top: .7em; width: 10px; height: 2px; border-radius: 2px; background: var(--teal); }
 .rcard.is-featured .rcard-title { font-size: clamp(22px, 1.1rem + .9vw, 30px); }
 .rcard.is-featured .rcard-summary { font-size: 16px; -webkit-line-clamp: 2; }
 .rcard.is-entering { animation: card-in .7s var(--ease-out) both; animation-delay: calc(var(--i, 0) * 55ms); }
@@ -960,9 +996,6 @@ html[data-theme="light"] .i-sun { display: none; }
 
 /* generované náhledy reportů */
 .cover-svg { width: 100%; height: 100%; }
-.cv-bg { fill: var(--surface-2); }
-.cv-glow-a { stop-color: var(--teal); stop-opacity: .16; }
-.cv-glow-b { stop-color: var(--teal); stop-opacity: 0; }
 .cv-panel { fill: var(--surface); stroke: var(--line-strong); }
 .cv-tile { fill: var(--surface-2); stroke: var(--line); }
 .cv-ink { fill: var(--text); opacity: .72; }
@@ -1030,11 +1063,11 @@ html.dialog-open { overflow: hidden; }
   overflow: hidden;
   border: 1px solid var(--line);
   border-radius: 18px;
-  background: var(--surface-2);
 }
 .rd-media > iframe, .rd-media > img, .rd-media > svg { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
 .rd-media > img { object-fit: contain; }
 .rd-media.is-cover { aspect-ratio: 21 / 9; }
+.rd-media.is-cover > svg { inset: 9% auto auto 15%; width: 70%; height: auto; aspect-ratio: 16 / 10; }
 .rd-grid { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(260px, 1fr); gap: clamp(24px, 4vw, 56px); margin-top: 32px; }
 .rd-h { margin-bottom: 14px; font: 500 11px/1 var(--font-mono); letter-spacing: .14em; text-transform: uppercase; color: var(--text-3); }
 .rd-side .rd-h:not(:first-child) { margin-top: 26px; }
@@ -1269,7 +1302,10 @@ html.dialog-open { overflow: hidden; }
   .report-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .rcard.is-featured { grid-column: auto; grid-row: auto; }
   .rcard.is-featured .rcard-media { flex: none; aspect-ratio: 16 / 10; min-height: 0; }
+  .rcard.is-featured .rcard-media::before { content: none; }
+  .rcard.is-featured .rcard-media > svg, .rcard.is-featured .rcard-media > img { position: static; width: 100%; height: 100%; border: 0; border-radius: 0; box-shadow: none; }
   .rcard.is-featured .rcard-body { flex: 1; }
+  .rcard-points { display: none; }
   .rcard.is-featured .rcard-title { font-size: 20px; }
   .rcard.is-featured .rcard-summary { font-size: 15px; -webkit-line-clamp: 3; }
 }
