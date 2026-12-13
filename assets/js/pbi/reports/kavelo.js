@@ -390,10 +390,9 @@ const sales = {
           columns: [
             { key: 'rev', label: T('Tržby', 'Revenue'), format: czkShort, bar: true },
             { key: 'yoy', label: T('Meziročně', 'YoY'), format: (v) => pct(v, 0, { sign: true }), tone: (v) => tone(v) },
-            { key: 'gm', label: T('Marže', 'Margin'), format: (v) => pct(v, 1) },
           ],
           rows,
-          total: { label: T('Celkem', 'Total'), values: { rev: m.rev, yoy: m.yoy, gm: m.gmPct } },
+          total: { label: T('Celkem', 'Total'), values: { rev: m.rev, yoy: m.yoy } },
         };
       },
     },
