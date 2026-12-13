@@ -151,9 +151,10 @@
         <div class="hero-copy">
           <p class="pill hero-anim" style="--i:0"><span class="pulse" aria-hidden="true"></span>AI &amp; Data Architecture<span class="pill-more"> · Power BI · Qlik</span></p>
 
-          <h1 class="hero-title hero-anim" style="--i:1">
-            <span lang="cs">Proměňuju data <span class="nowrap">v&nbsp;<em>rozhodnutí<svg class="swash" viewBox="0 0 300 24" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M4 15C58 7 128 4 196 8s86 7 100 1"/></svg></em><span class="dot">.</span></span></span>
-            <span lang="en">I turn data into <span class="nowrap"><em>decisions<svg class="swash" viewBox="0 0 300 24" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M4 15C58 7 128 4 196 8s86 7 100 1"/></svg></em><span class="dot">.</span></span></span>
+          <!-- slova nadpisu nabíhají postupně (.hw, --wi = pořadí; animace hw-in ve style.css) -->
+          <h1 class="hero-title">
+            <span lang="cs"><span class="hw" style="--wi:0">Proměňuju</span> <span class="hw" style="--wi:1">data</span> <span class="nowrap"><span class="hw" style="--wi:2">v&nbsp;</span><span class="hw" style="--wi:3"><em>rozhodnutí<svg class="swash" viewBox="0 0 300 24" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M4 15C58 7 128 4 196 8s86 7 100 1"/></svg></em></span><span class="hw dot" style="--wi:4">.</span></span></span>
+            <span lang="en"><span class="hw" style="--wi:0">I</span> <span class="hw" style="--wi:1">turn</span> <span class="hw" style="--wi:2">data</span> <span class="hw" style="--wi:3">into</span> <span class="nowrap"><span class="hw" style="--wi:4"><em>decisions<svg class="swash" viewBox="0 0 300 24" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M4 15C58 7 128 4 196 8s86 7 100 1"/></svg></em></span><span class="hw dot" style="--wi:5">.</span></span></span>
           </h1>
 
           <p class="lead hero-lead hero-anim" style="--i:2">
@@ -185,83 +186,26 @@
           </dl>
         </div>
 
-        <!-- Ukázkový dashboard (ilustrační data) -->
+        <!-- Od dat k rozhodnutí: tisíce bodů projdou surovými daty, datovým modelem a reportem až ke klíčovému
+             číslu (assets/js/datamorph.js). Bez JS nebo s omezeným pohybem zůstane statický snímek reportu. -->
         <div class="hero-visual hero-anim" style="--i:3">
-          <div class="dash spot" id="dash">
-            <div class="dash-head">
-              <div>
-                <p class="dash-title"><span lang="cs">Přehled výkonnosti</span><span lang="en">Performance overview</span></p>
-                <p class="dash-sub"><span class="dot-ok" aria-hidden="true"></span><span lang="cs">Ilustrační data</span><span lang="en">Illustrative data</span></p>
-              </div>
-              <div class="seg seg-sm" role="group" aria-label="Rok / Year">
-                <button type="button" data-year="2025" aria-pressed="false">2025</button>
-                <button type="button" data-year="2026" aria-pressed="true">2026</button>
-              </div>
+          <figure class="dm" id="dataMorph">
+            <figcaption class="dm-cap">
+              <p class="dm-kicker"><span lang="cs">Ukázka</span><span lang="en">Sample</span></p>
+              <p class="dm-title"><span lang="cs">Od dat k rozhodnutí</span><span lang="en">From data to decision</span></p>
+              <p class="dm-text"><span lang="cs">Surová data, čistý model a report, ze kterého je vidět další krok.</span><span lang="en">Raw data, a clean model and a report that shows the next step.</span></p>
+            </figcaption>
+            <div class="dm-scene">
+              <a class="dm-shot" href="#r/obchodni-vykonnost">
+                <span class="dm-frame"><img src="assets/reports/velmora-light.webp" width="1280" height="800" alt="Ukázkový report fiktivní firmy Velmora Market" decoding="async"></span>
+                <span class="dm-chip">
+                  <b class="dm-chip-co">Velmora Market</b>
+                  <span class="dm-chip-tools">Power BI · DAX</span>
+                  <span class="dm-chip-open"><span class="dm-chip-open-t"><span lang="cs">Otevřít report</span><span lang="en">Open the report</span></span><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow-right"/></svg></span>
+                </span>
+              </a>
             </div>
-
-            <div class="kpis">
-              <div class="kpi" data-kpi="revenue">
-                <p class="kpi-label"><span lang="cs">Tržby</span><span lang="en">Revenue</span></p>
-                <p class="kpi-value">0</p>
-                <p class="kpi-delta"></p>
-                <svg class="spark" aria-hidden="true"></svg>
-              </div>
-              <div class="kpi" data-kpi="margin">
-                <p class="kpi-label"><span lang="cs">Hrubá marže</span><span lang="en">Gross margin</span></p>
-                <p class="kpi-value">0</p>
-                <p class="kpi-delta"></p>
-                <svg class="spark" aria-hidden="true"></svg>
-              </div>
-              <div class="kpi" data-kpi="customers">
-                <p class="kpi-label"><span lang="cs">Aktivní zákazníci</span><span lang="en">Active customers</span></p>
-                <p class="kpi-value">0</p>
-                <p class="kpi-delta"></p>
-                <svg class="spark" aria-hidden="true"></svg>
-              </div>
-            </div>
-
-            <figure class="chart-fig">
-              <figcaption class="chart-cap">
-                <span><span lang="cs">Měsíční tržby, mil. Kč</span><span lang="en">Monthly revenue, CZK M</span></span>
-                <span class="mono"><span class="hint-mouse"><span lang="cs">← → nebo myší</span><span lang="en">← → or hover</span></span><span class="hint-touch"><span lang="cs">táhněte prstem</span><span lang="en">drag to explore</span></span></span>
-              </figcaption>
-              <div class="chart" id="heroChart" tabindex="0" role="group" aria-describedby="heroTable"
-                   data-label-cs="Interaktivní graf měsíčních tržeb" data-label-en="Interactive monthly revenue chart"></div>
-              <table class="sr-only" id="heroTable"></table>
-            </figure>
-
-            <div class="mix">
-              <p class="mix-head"><span lang="cs">Tržby podle kanálu</span><span lang="en">Revenue by channel</span></p>
-              <div class="segbar" id="segbar"></div>
-              <ul class="legend" id="mixLegend"></ul>
-            </div>
-          </div>
-
-          <div class="float float-insight">
-            <span class="float-icon" aria-hidden="true"><svg class="i" viewBox="0 0 24 24"><use href="#i-spark"/></svg></span>
-            <div>
-              <p class="float-kicker">Insight</p>
-              <p class="float-text" id="insightText"></p>
-            </div>
-          </div>
-
-          <div class="float float-model" aria-hidden="true">
-            <p class="float-kicker"><span lang="cs">Datový model</span><span lang="en">Data model</span></p>
-            <svg class="ss" viewBox="0 0 168 100">
-              <g class="ss-links"><path d="M84 50 28 18"/><path d="M84 50 140 18"/><path d="M84 50 28 82"/><path d="M84 50 140 82"/></g>
-              <rect class="ss-dim" x="4" y="8" width="48" height="20" rx="6"/>
-              <rect class="ss-dim" x="116" y="8" width="48" height="20" rx="6"/>
-              <rect class="ss-dim" x="4" y="72" width="48" height="20" rx="6"/>
-              <rect class="ss-dim" x="116" y="72" width="48" height="20" rx="6"/>
-              <rect class="ss-fact" x="54" y="37" width="60" height="26" rx="7"/>
-              <text class="ss-t ss-tf" x="84" y="53" lang="cs">Prodeje</text><text class="ss-t ss-tf" x="84" y="53" lang="en">Sales</text>
-              <text class="ss-t" x="28" y="21" lang="cs">Datum</text><text class="ss-t" x="28" y="21" lang="en">Date</text>
-              <text class="ss-t" x="140" y="21" lang="cs">Produkt</text><text class="ss-t" x="140" y="21" lang="en">Product</text>
-              <text class="ss-t" x="28" y="85" lang="cs">Zákazník</text><text class="ss-t" x="28" y="85" lang="en">Customer</text>
-              <text class="ss-t" x="140" y="85">Region</text>
-            </svg>
-            <p class="float-cap"><span lang="cs">1 fakt · 4 dimenze</span><span lang="en">1 fact · 4 dimensions</span></p>
-          </div>
+          </figure>
         </div>
       </div>
     </section>

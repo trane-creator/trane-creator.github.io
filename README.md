@@ -124,7 +124,7 @@ data/reports.js         seznam reportů  ← sem přidáváte práci
 data/profile.js         kontakty, LinkedIn, životopis, fotka, certifikace
 assets/reports/         náhledy reportů (obrázky)
 assets/css/style.css    vzhled – barvy jsou nahoře v sekci TOKENY (světlý i tmavý režim)
-assets/js/              skripty (dashboard v úvodu, galerie, animace, jazyk, vzhled)
+assets/js/              skripty (scéna v úvodu, galerie, animace, jazyk, vzhled)
 assets/js/pbi/          prohlížeč reportů ve stylu Power BI (dokumentace v README.md)
 assets/js/pbi/reports/  jednotlivé interaktivní reporty (jeden soubor = jeden report)
 assets/css/pbi.css      vzhled prohlížeče reportů
@@ -137,7 +137,11 @@ robots.txt, sitemap.xml pro vyhledávače (po větší změně obsahu upravte da
 **Barvy:** v `assets/css/style.css` v sekci *2. Tokeny* (vzhled „Aurora“). Hlavní barva je `--cyan`,
 akcent `--accent`, barvy vln v úvodu jsou `--wave-1` až `--wave-3`.
 
-**Dashboard v úvodu** používá ilustrační data (na stránce je tak označen). Čísla jsou v `assets/js/dashboard.js`.
+**Scéna v úvodu** (`assets/js/datamorph.js`): tisíce bodů projdou čtyřmi kroky – surová data, datový model,
+report a rozhodnutí – a pak se příběh opakuje s dalším reportem. Snímky bere z `data/reports.js`
+(`image` / `imageDark`), čísla a věty pro krok Rozhodnutí jsou v poli `STORIES` na začátku souboru.
+Když report změníte tak, že se změní jeho výchozí čísla, upravte i `STORIES` a přefoťte náhled.
+Při „omezit pohyb“ zůstane jen statický snímek reportu; animaci jde kdykoli pozastavit.
 
 ---
 
