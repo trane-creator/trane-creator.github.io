@@ -498,8 +498,8 @@ function renderSchema(host, on, F) {
     );
     if (ds) sec.append(el('p', { class: 'lk-d is-tb' }, L(t.desc)));
     if (t.fields.length) sec.append(el('ul', { class: 'lk-fl' }, ...t.fields.map(field)));
-    if (t.hidden.length) sec.append(el('p', { class: 'lk-h' }, `${L(T('Skryto pro AI', 'Hidden from AI'))}: ${t.hidden.join(', ')}`));
-    if (t.replaced.length) sec.append(el('p', { class: 'lk-h' }, `${L(T('Skryto, nahrazeno mírami', 'Hidden, replaced by measures'))}: ${t.replaced.map((f) => (nm ? L(f.name) : f.raw)).join(', ')}`));
+    if (t.hidden && t.hidden.length) sec.append(el('p', { class: 'lk-h' }, `${L(T('Skryto pro AI', 'Hidden from AI'))}: ${t.hidden.join(', ')}`));
+    if (t.replaced && t.replaced.length) sec.append(el('p', { class: 'lk-h' }, `${L(T('Skryto, nahrazeno mírami', 'Hidden, replaced by measures'))}: ${t.replaced.map((f) => (nm ? L(f.name) : f.raw)).join(', ')}`));
     root.append(sec);
   }
   if (meas.length) {
@@ -665,8 +665,8 @@ const readiness = {
       kind: 'table',
       title: T('Šest testovacích otázek', 'Six test questions'),
       subtitle: T('Stejné otázky po každé změně modelu · odpovědi jsou ilustrační', 'The same questions after every model change · answers are illustrative'),
-      at: [3, 3, 6, 5],
-      mh: 440,
+      at: [3, 3, 6, 6],
+      mh: 520,
       order: 4,
       data(q) {
         const res = evaluate(stepsOn(q), factsOf(q));
@@ -690,8 +690,8 @@ const readiness = {
       kind: 'table',
       title: T('Kontroly modelu', 'Model checks'),
       subtitle: T('Jako pravidla Best Practice Analyzeru: výchozí model vs. teď', 'Like Best Practice Analyzer rules: original model vs now'),
-      at: [3, 8, 6, 4],
-      mh: 290,
+      at: [3, 9, 6, 3],
+      mh: 240,
       order: 5,
       data(q) {
         const on = stepsOn(q);
@@ -703,8 +703,6 @@ const readiness = {
           { key: 'tech', label: T('Objekty s technickým názvem', 'Objects with technical names'), before: b.techNames, now: s.techNames, ok: s.techNames === 0 },
           { key: 'desc', label: T('Objekty bez popisu', 'Objects without a description'), before: b.noDesc, now: s.noDesc, ok: s.noDesc === 0 },
           { key: 'reg', label: T('Zápisy kraje (14 krajů)', 'Region spellings (14 regions)'), before: F.regSpell, now: cl ? 14 : F.regSpell, ok: cl },
-          { key: 'seg', label: T('Kódy segmentu (2 segmenty)', 'Segment codes (2 segments)'), before: F.segCodes, now: cl ? 2 : F.segCodes, ok: cl },
-          { key: 'sum', label: T('Číselná pole s implicitním součtem', 'Numeric fields with implicit Sum'), before: b.implicit, now: s.implicit, ok: s.implicit === 0 },
           { key: 'vis', label: T('Objekty viditelné pro AI', 'Objects visible to AI'), before: b.tables + b.fields + b.measures, now: s.tables + s.fields + s.measures, ok: on.has('star') && on.has('measures') },
         ];
         return {
