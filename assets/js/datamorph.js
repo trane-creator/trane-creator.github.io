@@ -1,7 +1,8 @@
 // Úvodní scéna „Od dat k rozhodnutí“ – canvas 2D, bez knihoven.
 // Tisíce bodů projdou čtyřmi stavy a příběh se pak opakuje s dalším reportem:
 //   1. surová data – rotující galaxie bodů a mezi nimi „špinavé“ hodnoty,
-//   2. datový model – hvězdicové schéma, data tečou po vazbách do faktové tabulky,
+//   2. datový model – body se slétnou do hvězdicového schématu a „zhmotní“ se v ostrý diagram
+//      (karty tabulek se sloupci, vazby 1:*), po vazbách tečou datové pakety do faktové tabulky,
 //   3. report – body shora dolů poskládají skutečný snímek reportu (barvy berou z obrázku),
 //      pak se ukáže ostrý snímek a klepnutím se otevře interaktivní report,
 //   4. rozhodnutí – body se slijí do klíčového čísla z reportu a k němu jedna věta.
@@ -23,7 +24,7 @@ const ACTS = [
     text: T('Tisíce řádků z ERP, Excelu a API – každý zdroj jinak, plno překlepů a mezer.', 'Thousands of rows from ERP, Excel and APIs — every source different, full of typos and gaps.'),
   },
   {
-    key: 'model', move: 1.8, hold: 2.7,
+    key: 'model', move: 2.0, hold: 3.0,
     step: T('Model', 'Model'),
     title: T('Datový model', 'Data model'),
     text: T('Hvězdicové schéma: fakta uprostřed, dimenze kolem. Jedna verze pravdy pro všechny reporty.', 'A star schema: facts in the middle, dimensions around. One version of the truth for every report.'),
@@ -46,48 +47,68 @@ const SHOT_OUT = 0.8; // s před koncem aktu snímek zmizí
 
 // Příběhy navazují na reporty z data/reports.js (pole viewer). Čísla odpovídají výchozímu
 // stavu reportu, který je na snímku – nic se tu nevymýšlí zvlášť.
+// model: faktová tabulka (fact), její míry (m) a čtyři dimenze – dim(název, atribut, klíč = název).
+const dim = (name, attr, key) => ({ name, attr, key: key || name });
 const STORIES = [
   {
     viewer: 'velmora',
     big: T('+5,9 %', '+5.9%'),
     insight: T('Tržby 7,07 mld. Kč – meziročně o 5,9 % výš.', 'Revenue of CZK 7.07 bn — up 5.9% year on year.'),
-    model: { fact: T('Prodeje', 'Sales'), dims: [T('Datum', 'Date'), T('Produkt', 'Product'), T('Kraj', 'Region'), T('Kanál', 'Channel')] },
+    model: {
+      fact: T('Prodeje', 'Sales'), m: [T('Tržby', 'Revenue'), T('Marže', 'Margin')],
+      dims: [dim(T('Datum', 'Date'), T('Měsíc', 'Month')), dim(T('Produkt', 'Product'), T('Kategorie', 'Category')), dim(T('Kraj', 'Region'), T('Okres', 'District')), dim(T('Kanál', 'Channel'), T('Typ', 'Type'))],
+    },
   },
   {
     viewer: 'kavelo',
     big: T('+19,7 %', '+19.7%'),
     insight: T('Tržby 177,4 mil. Kč, meziročně +19,7 % – asistent odpovídá nad stejným modelem.', 'Revenue of CZK 177.4 M, up 19.7% — the assistant answers from the same model.'),
-    model: { fact: T('Prodeje', 'Sales'), dims: [T('Datum', 'Date'), T('Produkt', 'Product'), T('Země', 'Country'), T('Zdroj', 'Source')] },
+    model: {
+      fact: T('Prodeje', 'Sales'), m: [T('Tržby', 'Revenue'), T('Objednávky', 'Orders')],
+      dims: [dim(T('Datum', 'Date'), T('Měsíc', 'Month')), dim(T('Produkt', 'Product'), T('Kategorie', 'Category')), dim(T('Země', 'Country'), T('Region', 'Region')), dim(T('Zdroj', 'Source'), T('Kampaň', 'Campaign'))],
+    },
   },
   {
     viewer: 'kargova',
     big: T('94,8 %', '94.8%'),
     insight: T('Sklad Praha-východ: OTIF 94,8 % – těsně pod cílem 95 %.', 'Praha-východ warehouse: OTIF 94.8% — just below the 95% target.'),
-    model: { fact: T('Dodávky', 'Deliveries'), dims: [T('Datum', 'Date'), T('Sklad', 'Warehouse'), T('Dopravce', 'Carrier'), T('Příčina', 'Cause')] },
+    model: {
+      fact: T('Dodávky', 'Deliveries'), m: [T('Kusy', 'Units'), T('Zpoždění', 'Delay')],
+      dims: [dim(T('Datum', 'Date'), T('Týden', 'Week')), dim(T('Sklad', 'Warehouse'), T('Region', 'Region')), dim(T('Dopravce', 'Carrier'), T('Typ', 'Type')), dim(T('Příčina', 'Cause'), T('Skupina', 'Group'))],
+    },
   },
   {
     viewer: 'linkora',
     big: T('6/6', '6/6'),
     insight: T('Po sedmi krocích přípravy dat odpoví AI správně na 6 ze 6 testovacích otázek.', 'After seven data-preparation steps, AI answers 6 of 6 test questions correctly.'),
-    model: { fact: T('Pohyby zákazníků', 'Subscriber moves'), dims: [T('Kalendář', 'Calendar'), T('Tarif', 'Tariff'), T('Kraj', 'Region'), T('Segment', 'Segment')] },
+    model: {
+      fact: T('Pohyby zákazníků', 'Subscriber moves'), m: [T('Přípojky', 'Lines'), T('Odchody', 'Churned')],
+      dims: [dim(T('Kalendář', 'Calendar'), T('Měsíc', 'Month'), T('Datum', 'Date')), dim(T('Tarif', 'Tariff'), T('Cena', 'Price')), dim(T('Kraj', 'Region'), T('Okres', 'District')), dim(T('Segment', 'Segment'), T('Skupina', 'Group'))],
+    },
   },
   {
     viewer: 'wattena',
     big: T('+2,1 %', '+2.1%'),
     insight: T('Náklady 66,7 mil. Kč nad plánem – nejvíc opravy a údržba.', 'Costs CZK 66.7 M over plan — mostly repairs and maintenance.'),
-    model: { fact: T('Skutečnost', 'Actuals'), dims: [T('Datum', 'Date'), T('Středisko', 'Cost centre'), T('Účet', 'Account'), T('Divize', 'Division')] },
+    model: {
+      fact: T('Skutečnost', 'Actuals'), m: [T('Náklady', 'Costs'), T('Plán', 'Plan')],
+      dims: [dim(T('Datum', 'Date'), T('Měsíc', 'Month')), dim(T('Středisko', 'Cost centre'), T('Vedoucí', 'Manager')), dim(T('Účet', 'Account'), T('Skupina', 'Group')), dim(T('Divize', 'Division'), T('Úsek', 'Unit'))],
+    },
   },
   {
     viewer: 'tervina',
     big: T('8×', '8×'),
     insight: T('Power BI Pro obnoví model 8× denně, kapacita až 48× – podklad pro volbu platformy.', 'Power BI Pro refreshes a model 8× a day, capacity up to 48× — input for the platform choice.'),
-    model: { fact: T('Obnovení', 'Refreshes'), dims: [T('Kalendář', 'Calendar'), T('Položka', 'Item'), T('Prostor', 'Workspace'), T('Důvod', 'Reason')] },
+    model: {
+      fact: T('Obnovení', 'Refreshes'), m: [T('Počet', 'Count'), T('Doba', 'Duration')],
+      dims: [dim(T('Kalendář', 'Calendar'), T('Hodina', 'Hour'), T('Datum', 'Date')), dim(T('Položka', 'Item'), T('Typ', 'Type')), dim(T('Prostor', 'Workspace'), T('Kapacita', 'Capacity')), dim(T('Důvod', 'Reason'), T('Skupina', 'Group'))],
+    },
   },
 ];
 
 const UI_TXT = {
-  cs: { step: (k, n, l) => `Krok ${k} z ${n}: ${l}`, steps: 'Kroky příběhu', pause: 'Pozastavit animaci', play: 'Spustit animaci', open: 'Otevřít report', alt: (c) => `Ukázkový report fiktivní firmy ${c}` },
-  en: { step: (k, n, l) => `Step ${k} of ${n}: ${l}`, steps: 'Story steps', pause: 'Pause the animation', play: 'Play the animation', open: 'Open the report', alt: (c) => `Sample report of the fictional company ${c}` },
+  cs: { fact: 'Fakt', step: (k, n, l) => `Krok ${k} z ${n}: ${l}`, steps: 'Kroky příběhu', pause: 'Pozastavit animaci', play: 'Spustit animaci', open: 'Otevřít report', alt: (c) => `Ukázkový report fiktivní firmy ${c}` },
+  en: { fact: 'Fact', step: (k, n, l) => `Step ${k} of ${n}: ${l}`, steps: 'Story steps', pause: 'Pause the animation', play: 'Play the animation', open: 'Open the report', alt: (c) => `Sample report of the fictional company ${c}` },
 };
 const DIRTY = ['NULL', '"PHA "', '13/2026', '#N/A', 'praha', '1 234,5 Kč'];
 
@@ -202,16 +223,78 @@ export function initDataMorph(root) {
   const off = document.createElement('canvas');
   const octx = off.getContext('2d', { willReadFrequently: true });
 
-  const labels = document.createElement('div');
-  labels.className = 'dm-labels';
-  labels.setAttribute('aria-hidden', 'true');
-  const lbl = Array.from({ length: 5 }, (_, i) => {
-    const e = document.createElement('span');
-    e.className = `dm-lbl${i === 0 ? ' is-fact' : ''}`;
-    e.style.setProperty('--d', `${1.25 + i * 0.1}s`);
-    labels.append(e);
+  // datový model jako ostrý diagram (karty tabulek + vazby 1:*); body se do něj „zhmotní“
+  const SVGNS = 'http://www.w3.org/2000/svg';
+  const svgEl = (tag, attrs) => {
+    const e = document.createElementNS(SVGNS, tag);
+    for (const [k, v] of Object.entries(attrs || {})) e.setAttribute(k, v);
     return e;
+  };
+  const modelEl = document.createElement('div');
+  modelEl.className = 'dm-model';
+  modelEl.setAttribute('aria-hidden', 'true');
+  const linkSvg = svgEl('svg', { class: 'dm-links' });
+  const defs = svgEl('defs');
+  linkSvg.append(defs);
+  const linkEls = [0, 1, 2, 3].map((k) => {
+    const g = svgEl('linearGradient', { id: `dmLink${k}`, gradientUnits: 'userSpaceOnUse' });
+    g.append(svgEl('stop', { offset: '0', class: 'dm-ls-a' }), svgEl('stop', { offset: '1', class: 'dm-ls-b' }));
+    defs.append(g);
+    const path = svgEl('path', { class: 'dm-link', pathLength: '1', stroke: `url(#dmLink${k})` });
+    path.style.setProperty('--d', `${0.2 + k * 0.08}s`);
+    const end1 = svgEl('circle', { class: 'dm-end dm-end-1', r: '2.6' });
+    const endN = svgEl('circle', { class: 'dm-end dm-end-n', r: '2.6' });
+    const t1 = svgEl('text', { class: 'dm-card-1' });
+    t1.textContent = '1';
+    const tN = svgEl('text', { class: 'dm-card-n' });
+    tN.textContent = '*';
+    linkSvg.append(path, end1, endN, t1, tN);
+    return { g, path, end1, endN, t1, tN };
   });
+  modelEl.append(linkSvg);
+  const ICON = {
+    table: '<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="3" width="12" height="10" rx="2.2"/><path d="M2 6.7h12M6.3 6.7V13"/></svg>',
+    key: '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="5.2" cy="8" r="2.6"/><path d="M7.8 8h6M11.6 8v2.4M13.8 8v1.9"/></svg>',
+    link: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6.6 9.4l2.8-2.8M5.4 7.2 4.1 8.5a2.3 2.3 0 0 0 3.3 3.3l1.3-1.3M10.6 8.8l1.3-1.3a2.3 2.3 0 0 0-3.3-3.3L7.3 5.5"/></svg>',
+    col: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 5h9M3.5 8h9M3.5 11h6"/></svg>',
+  };
+  const cards = [0, 1, 2, 3, 4].map((k) => {
+    const el = document.createElement('div');
+    el.className = `dm-tbl${k === 0 ? ' is-fact' : ''}`;
+    el.style.setProperty('--d', k === 0 ? '0s' : `${0.05 + k * 0.07}s`);
+    el.innerHTML = `<div class="dm-tbl-h">${ICON.table}<b></b><span class="dm-tag"></span></div><div class="dm-tbl-b"></div>`;
+    modelEl.append(el);
+    return { el, name: el.querySelector('b'), tag: el.querySelector('.dm-tag'), body: el.querySelector('.dm-tbl-b') };
+  });
+  const field = (icon, text, cls) => {
+    const f = document.createElement('span');
+    f.className = `dm-f${cls ? ` ${cls}` : ''}`;
+    if (icon.startsWith('<')) f.insertAdjacentHTML('beforeend', icon);
+    else {
+      const i = document.createElement('i');
+      i.textContent = icon;
+      f.append(i);
+    }
+    const t = document.createElement('span');
+    t.textContent = text;
+    f.append(t);
+    return f;
+  };
+  function fillModel() {
+    const m = stories[si].model;
+    cards.forEach((c, k) => {
+      if (k === 0) {
+        c.name.textContent = tr(m.fact);
+        c.tag.textContent = u().fact;
+        c.body.replaceChildren(...m.m.map((x) => field('Σ', tr(x), 'is-m')), ...m.dims.map((d) => field(ICON.link, tr(d.key))));
+      } else {
+        const d = m.dims[k - 1];
+        c.name.textContent = tr(d.name);
+        c.tag.textContent = 'Dim';
+        c.body.replaceChildren(field(ICON.key, tr(d.key), 'is-k'), field(ICON.col, tr(d.attr)));
+      }
+    });
+  }
   const dirt = document.createElement('div');
   dirt.className = 'dm-dirt';
   dirt.setAttribute('aria-hidden', 'true');
@@ -227,7 +310,7 @@ export function initDataMorph(root) {
   });
   const insight = document.createElement('p');
   insight.className = 'dm-insight';
-  scene.prepend(dirt, labels);
+  scene.prepend(dirt, modelEl);
   scene.append(insight);
 
   cap.innerHTML = '<p class="dm-kicker"><span class="dm-num"></span><span class="dm-co"></span></p><p class="dm-title"></p><p class="dm-text"></p>';
@@ -278,7 +361,7 @@ export function initDataMorph(root) {
   let delay; let arc; let seed; let sizeK;
   let role; let colA; let colB; let alv;
   let gR; let gA; let gW; let gH; let gCol; // galaxie
-  let lk; // index vazby (model)
+  let lk; let lt; let lp; // vazba, pořadí v paketu a fáze paketu (model)
   let order; let depthBuf; let bucket; let tsz;
 
   function alloc(n) {
@@ -288,7 +371,7 @@ export function initDataMorph(root) {
     ox = F(); oy = F(); vx = F(); vy = F();
     delay = F(); arc = F(); seed = F(); sizeK = F();
     gR = F(); gA = F(); gW = F(); gH = F(); depthBuf = F(); tsz = F();
-    role = new Uint8Array(n); alv = new Uint8Array(n); gCol = new Uint8Array(n); lk = new Uint8Array(n);
+    role = new Uint8Array(n); alv = new Uint8Array(n); gCol = new Uint8Array(n); lk = new Uint8Array(n); lt = new Uint8Array(n); lp = F();
     colA = new Uint16Array(n); colB = new Uint16Array(n);
     order = new Int32Array(n);
     bucket = new Uint16Array(n);
@@ -358,68 +441,100 @@ export function initDataMorph(root) {
   }
 
   /* --- rozvržení jednotlivých aktů --- */
-  let model = null; // { boxes, links }
+  let model = null; // { boxes, links, revealT }
   function layoutModel() {
     const W = sw;
     const H = sh;
-    const fw = W * 0.3;
-    const fh = H * 0.3;
-    const fact = { x: W * 0.5 - fw / 2, y: H * 0.5 - fh / 2, w: fw, h: fh };
-    const dw = W * 0.235;
-    const dh = H * 0.22;
-    const P = [[0.13, 0.14], [0.87, 0.14], [0.13, 0.86], [0.87, 0.86]];
-    const dims = P.map(([a, b]) => ({ x: W * a - dw / 2, y: H * b - dh / 2, w: dw, h: dh }));
+    const compact = W < 440;
+    const fs = clamp(W * 0.0195, 9, 12);
+    const headH = fs * (compact ? 2.3 : 2.54);
+    const rowH = fs * 1.52;
+    const padB = fs * 0.55;
+    const radius = compact ? 9 : 12;
+    const dw = Math.round(W * 0.235);
+    const dh = Math.round(headH + 2 * rowH + padB * 2);
+    const fw = Math.round(W * 0.29);
+    const fh = Math.round(Math.min(H * 0.62, headH + 6 * rowH + padB * 2));
+    const fact = { x: Math.round(W / 2 - fw / 2), y: Math.round(H / 2 - fh / 2), w: fw, h: fh, rows: 6 };
+    const P = [[0.145, 0.2], [0.855, 0.2], [0.145, 0.8], [0.855, 0.8]];
+    const dims = P.map(([a, b]) => ({ x: Math.round(W * a - dw / 2), y: Math.round(H * b - dh / 2), w: dw, h: dh, rows: 2 }));
+    // vazby: hladké křivky z boku dimenze do boku faktové tabulky
     const links = dims.map((d, k) => {
       const left = k % 2 === 0;
       const top = k < 2;
       const ax = left ? d.x + d.w : d.x;
       const ay = d.y + d.h / 2;
-      const bx = fact.x + fact.w * (left ? 0.22 : 0.78);
-      const by = top ? fact.y : fact.y + fact.h;
-      return { ax, ay, bx, by };
+      const bx = left ? fact.x : fact.x + fact.w;
+      const by = fact.y + fact.h * (top ? 0.3 : 0.7);
+      return { ax, ay, bx, by, c1x: ax + (bx - ax) * 0.55, c1y: ay, c2x: bx - (bx - ax) * 0.55, c2y: by, dir: left ? 1 : -1 };
     });
     model = { boxes: [fact, ...dims], links };
-    // popisky
-    model.boxes.forEach((b, k) => {
-      lbl[k].style.left = `${b.x + b.w / 2}px`;
-      lbl[k].style.top = `${b.y + b.h * (k === 0 ? 0.2 : 0.21)}px`;
+    // ostrý diagram: karty a vazby ve stejných souřadnicích jako body
+    modelEl.style.setProperty('--dm-fs', `${fs.toFixed(2)}px`);
+    modelEl.classList.toggle('is-compact', compact);
+    model.boxes.forEach((bx, k) => {
+      const st = cards[k].el.style;
+      st.left = `${bx.x}px`;
+      st.top = `${bx.y}px`;
+      st.width = `${bx.w}px`;
+      st.height = `${bx.h}px`;
+      st.borderRadius = `${radius}px`;
     });
-    // přidělení částic
+    linkSvg.setAttribute('viewBox', `0 0 ${W.toFixed(1)} ${H.toFixed(1)}`);
+    links.forEach((L, k) => {
+      const e = linkEls[k];
+      const f = (v) => v.toFixed(1);
+      e.path.setAttribute('d', `M${f(L.ax)} ${f(L.ay)}C${f(L.c1x)} ${f(L.c1y)} ${f(L.c2x)} ${f(L.c2y)} ${f(L.bx)} ${f(L.by)}`);
+      for (const [n, v] of [['x1', L.ax], ['y1', L.ay], ['x2', L.bx], ['y2', L.by]]) e.g.setAttribute(n, f(v));
+      e.end1.setAttribute('cx', f(L.ax));
+      e.end1.setAttribute('cy', f(L.ay));
+      e.endN.setAttribute('cx', f(L.bx));
+      e.endN.setAttribute('cy', f(L.by));
+      e.t1.setAttribute('x', f(L.ax + L.dir * 8));
+      e.t1.setAttribute('y', f(L.ay - 6));
+      e.tN.setAttribute('x', f(L.bx - L.dir * 11));
+      e.tN.setAttribute('y', f(L.by - 7));
+    });
+    // přidělení částic: obrys karty, linka pod hlavičkou, řádky sloupců, pakety na vazbách, prach
+    const ROWLEN = [0.72, 0.56, 0.64, 0.5, 0.6, 0.46];
     const shares = [
-      ['outline', 0, 0.15], ['header', 0, 0.035], ['rows', 0, 0.09],
-      ...[1, 2, 3, 4].flatMap((b) => [['outline', b, 0.075], ['header', b, 0.018], ['rows', b, 0.035]]),
-      ...[0, 1, 2, 3].map((l) => ['link', l, 0.0375]),
+      ['outline', 0, 0.16], ['header', 0, 0.03], ['rows', 0, 0.09],
+      ...[1, 2, 3, 4].flatMap((n) => [['outline', n, 0.08], ['header', n, 0.016], ['rows', n, 0.035]]),
+      ...[0, 1, 2, 3].map((l) => ['link', l, 0.01]),
     ];
     let i = 0;
     for (const [kind, ref, share] of shares) {
-      const n = Math.round(N * share);
+      const n = Math.max(kind === 'link' ? 8 : 4, Math.round(N * share));
+      const trail = n >= 20 ? 5 : 4;
       for (let k = 0; k < n && i < N; k++, i++) {
         if (kind === 'link') {
           role[i] = 1;
           lk[i] = ref;
-          colB[i] = 3;
+          lt[i] = k % trail;
+          lp[i] = Math.floor(k / trail) / Math.ceil(n / trail) + ref * 0.17;
+          colB[i] = 8;
           alv[i] = 0;
           continue;
         }
-        const b = model.boxes[ref];
+        const bx = model.boxes[ref];
         role[i] = 0;
         let X;
         let Y;
         if (kind === 'outline') {
-          [X, Y] = rrPoint(b.x, b.y, b.w, b.h, Math.min(10, b.h * 0.22), (k + rnd() * 0.6) / n);
+          [X, Y] = rrPoint(bx.x, bx.y, bx.w, bx.h, radius, (k + 0.5) / n);
           alv[i] = 0;
         } else if (kind === 'header') {
-          X = b.x + b.w * (0.04 + 0.92 * ((k + 0.5) / n));
-          Y = b.y + b.h * 0.38;
-          alv[i] = 0;
+          X = bx.x + bx.w * ((k + 0.5) / n);
+          Y = bx.y + headH;
+          alv[i] = 1;
         } else {
-          const rows = ref === 0 ? [0.55, 0.7, 0.85] : [0.6, 0.8];
-          const r = k % rows.length;
-          const t = Math.floor(k / rows.length) / Math.ceil(n / rows.length);
-          const cell = Math.floor(t * 3);
-          X = b.x + b.w * (0.1 + 0.8 * t) + (cell - 1) * 2;
-          if (Math.abs(t * 3 - Math.round(t * 3)) < 0.06) X += 3; // mezera mezi „buňkami“
-          Y = b.y + b.h * rows[r];
+          // řádky: krátké linky odsazené za ikonou, různě dlouhé jako názvy sloupců
+          const per = Math.ceil(n / bx.rows);
+          const r = Math.floor(k / per);
+          const t = ((k % per) + 0.5) / per;
+          const x0 = bx.x + fs * 2.1;
+          X = x0 + (bx.w - fs * 2.9) * ROWLEN[(r + ref) % ROWLEN.length] * t;
+          Y = bx.y + headH + padB + (r + 0.5) * rowH;
           alv[i] = 1;
         }
         tx[i] = X;
@@ -626,7 +741,7 @@ export function initDataMorph(root) {
       }
     } else if (k === 1) {
       layoutModel();
-      model.boxes.forEach((b, j) => { lbl[j].textContent = tr(j === 0 ? s.model.fact : s.model.dims[j - 1]); });
+      fillModel();
     } else if (k === 3) {
       if (!layoutDecision(s)) for (let i = 0; i < N; i++) { tx[i] = px[i]; ty[i] = py[i]; }
       insight.textContent = tr(s.insight);
@@ -634,7 +749,8 @@ export function initDataMorph(root) {
     setDelays(k);
     root.dataset.act = ACTS[k].key;
     setShot(false);
-    if (paused) actStart = clock - moveOf(k) - (k === 2 ? SHOT_IN + 1 : 0);
+    setBuilt(false);
+    if (paused) actStart = clock - moveOf(k) - (k === 2 ? SHOT_IN + 1 : k === 1 ? 0.8 : 0);
     syncTexts(true);
   }
   const moveOf = (k) => ACTS[k].move + (firstMove && k === 0 ? 0.8 : 0);
@@ -686,6 +802,15 @@ export function initDataMorph(root) {
     shot.classList.toggle('is-on', on);
   }
 
+  // okamžik, kdy body doletí a model se „zhmotní“ do ostrého diagramu
+  const revealAt = () => moveOf(1) + 0.15;
+  let built = false;
+  function setBuilt(on) {
+    if (on === built) return;
+    built = on;
+    root.classList.toggle('is-built', on);
+  }
+
   function nextStory() {
     si = (si + 1) % stories.length;
     applyStory();
@@ -697,6 +822,7 @@ export function initDataMorph(root) {
     const a = ACTS[ai];
     const at = clock - actStart;
     const dur = moveOf(ai) + a.hold;
+    if (ai === 1) setBuilt(at >= revealAt());
     if (ai === 2) setShot(at > a.move + SHOT_IN && at < dur - SHOT_OUT);
     if (at < dur) return;
     firstMove = false;
@@ -727,7 +853,7 @@ export function initDataMorph(root) {
     steps.setAttribute('aria-label', u().steps);
     pauseBtn.setAttribute('aria-label', paused ? u().play : u().pause);
     pauseBtn.title = paused ? u().play : u().pause;
-    if (ai === 1 && model) model.boxes.forEach((b, j) => { lbl[j].textContent = tr(j === 0 ? s.model.fact : s.model.dims[j - 1]); });
+    if (ai === 1 && model) fillModel();
     if (ai === 3) insight.textContent = tr(s.insight);
     if (!animate) return;
     cap.classList.remove('is-swap');
@@ -792,20 +918,26 @@ export function initDataMorph(root) {
         Y = cy + lx * sr + ly * cr;
         depth = Math.sin(ang) * gR[i];
       } else if (ro === 1 && links) {
+        // datový paket: hlava a krátký ohon, jede po křivce vazby od dimenze k faktům
         const L = links[lk[i]];
-        const t = (seed[i] + time * 0.32) % 1;
-        const wob = Math.sin(t * Math.PI * 2 + seed[i] * 9) * 1.6;
-        const dx = L.bx - L.ax;
-        const dy = L.by - L.ay;
-        const len = Math.hypot(dx, dy) || 1;
-        X = L.ax + dx * t - (dy / len) * wob;
-        Y = L.ay + dy * t + (dx / len) * wob;
+        let t = (lp[i] + time * 0.3 - lt[i] * 0.022) % 1;
+        if (t < 0) t += 1;
+        const v = 1 - t;
+        const b0 = v * v * v;
+        const b1 = 3 * v * v * t;
+        const b2 = 3 * v * t * t;
+        const b3 = t * t * t;
+        X = b0 * L.ax + b1 * L.c1x + b2 * L.c2x + b3 * L.bx;
+        Y = b0 * L.ay + b1 * L.c1y + b2 * L.c2y + b3 * L.by;
+        colB[i] = 8 + Math.min(3, (t * 4) | 0);
+        alv[i] = t < 0.05 || t > 0.95 || lt[i] > 2 ? 2 : lt[i] === 0 ? 0 : 1;
       } else if (ro === 2) {
         X = tx[i] + Math.sin(time * 0.5 + seed[i] * 20) * 10;
         Y = ty[i] + Math.cos(time * 0.4 + seed[i] * 13) * 8;
       } else {
-        X = tx[i] + Math.sin(time * 1.3 + seed[i] * 30) * 0.6;
-        Y = ty[i] + Math.cos(time * 1.1 + seed[i] * 17) * 0.6;
+        const amp = ai === 1 ? 0 : 0.5;
+        X = tx[i] + Math.sin(time * 1.3 + seed[i] * 30) * amp;
+        Y = ty[i] + Math.cos(time * 1.1 + seed[i] * 17) * amp;
       }
       depthBuf[i] = depth;
       // přechod z výchozí polohy po oblouku
@@ -871,23 +1003,36 @@ export function initDataMorph(root) {
       const spread = heroP * 0.7;
       const scx = sw / 2;
       const scy = sh / 2;
-      let k = 0;
-      for (let b = 0; b < nb; b++) {
-        const end = counts[b + 1];
-        if (end === k) continue;
-        ctx.fillStyle = palStr[b];
-        for (; k < end; k++) {
-          const i = order[k];
-          let s = base * kAct * sizeK[i];
-          if (role[i] === 3 && depthBuf[i] > -2) s *= 0.7 + 0.25 * (depthBuf[i] + 1);
-          else if (ai === 2 && role[i] === 0 && depthBuf[i] > -2) s = tsz[i];
-          let X = px[i] + ox[i];
-          let Y = py[i] + oy[i];
-          if (spread) {
-            X += (X - scx) * spread;
-            Y += (Y - scy) * spread - heroP * 60;
+      const baseA = 1 - heroP * 0.85;
+      // v kroku Model se kostra z bodů po „zhmotnění“ diagramu rozplyne (zůstanou pakety a prach)
+      const skelA = ai === 1 ? clamp(1 - (at - revealAt()) / 0.55, 0, 1) : 1;
+      const passes = ai === 1 ? 3 : 1;
+      for (let pass = 0; pass < passes; pass++) {
+        const ga = pass === 0 ? 1 : pass === 1 ? skelA : 0.4 + 0.6 * skelA;
+        if (ga <= 0.001) continue;
+        ctx.globalAlpha = baseA * ga;
+        for (let b = 0; b < nb; b++) {
+          const end = counts[b + 1];
+          let styled = false;
+          for (let k = counts[b]; k < end; k++) {
+            const i = order[k];
+            if (passes === 3 && (role[i] === 0 ? 1 : role[i] === 2 ? 2 : 0) !== pass) continue;
+            if (!styled) {
+              ctx.fillStyle = palStr[b];
+              styled = true;
+            }
+            let s = base * kAct * sizeK[i];
+            if (role[i] === 3 && depthBuf[i] > -2) s *= 0.7 + 0.25 * (depthBuf[i] + 1);
+            else if (ai === 2 && role[i] === 0 && depthBuf[i] > -2) s = tsz[i];
+            else if (role[i] === 1 && depthBuf[i] > -2) s = lt[i] === 0 ? 3 : 2.2;
+            let X = px[i] + ox[i];
+            let Y = py[i] + oy[i];
+            if (spread) {
+              X += (X - scx) * spread;
+              Y += (Y - scy) * spread - heroP * 60;
+            }
+            ctx.fillRect(X - s / 2, Y - s / 2, s, s);
           }
-          ctx.fillRect(X - s / 2, Y - s / 2, s, s);
         }
       }
       ctx.globalAlpha = 1;

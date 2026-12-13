@@ -139,7 +139,8 @@ akcent `--accent`, barvy vln v úvodu jsou `--wave-1` až `--wave-3`.
 
 **Scéna v úvodu** (`assets/js/datamorph.js`): tisíce bodů projdou čtyřmi kroky – surová data, datový model,
 report a rozhodnutí – a pak se příběh opakuje s dalším reportem. Snímky bere z `data/reports.js`
-(`image` / `imageDark`), čísla a věty pro krok Rozhodnutí jsou v poli `STORIES` na začátku souboru.
+(`image` / `imageDark`). Tabulky a sloupce pro krok Model a čísla a věty pro krok Rozhodnutí jsou
+v poli `STORIES` na začátku souboru.
 Když report změníte tak, že se změní jeho výchozí čísla, upravte i `STORIES` a přefoťte náhled.
 Při „omezit pohyb“ zůstane jen statický snímek reportu; animaci jde kdykoli pozastavit.
 
