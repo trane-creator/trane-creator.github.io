@@ -292,7 +292,9 @@ function periodLabel(m) {
   const [a, b] = ms.length ? [ms[0], ms[ms.length - 1]] : m.per === 'M' ? [m.asof, m.asof] : [1, m.asof];
   return a === b ? `${monthName(a, true)} ${YEAR}` : `${span(a, b)} ${YEAR}`;
 }
-const PLAN_FILL = '#b8c0cc';
+// plán jako šedomodré sloupce: ve tmavém režimu tmavší krok, aby nesvítil víc než skutečnost
+const planFill = (theme) => (theme.mode === 'dark' ? '#647186' : '#b8c0cc');
+const tolFill = (theme) => (theme.mode === 'dark' ? '#3d3f45' : '#e4e2e0');
 const NO_PLAN_ACCT = T('Plán se nesestavuje po účtech – zrušte filtr účtu (panel Filtry).', 'The plan is not built by account – clear the account filter (Filters pane).');
 
 /* ---------- vlastní vizuál: heatmapa odchylek měsíc × skupina ---------- */
@@ -311,10 +313,10 @@ function addMark(ctx, node, m) {
 }
 
 function heatColor(c, theme, tol) {
-  if (!c || !Number.isFinite(c.vp)) return '#f3f2f1';
-  if (c.st === 'ok') return '#e4e2e0';
+  if (!c || !Number.isFinite(c.vp)) return theme.ui.empty;
+  if (c.st === 'ok') return tolFill(theme);
   const k = Math.min(1, (Math.abs(c.vp) - tol) / 0.12);
-  return mix('#ffffff', c.st === 'over' ? theme.bad : theme.good, 0.3 + 0.7 * k);
+  return mix(theme.ui.surface, c.st === 'over' ? theme.bad : theme.good, 0.3 + 0.7 * k);
 }
 
 function heatmap(host, ctx, o) {
@@ -370,7 +372,7 @@ function heatmap(host, ctx, o) {
   const items = [
     [ctx.theme.bad, `▲ ${L(T('nad plánem', 'over plan'))}`],
     [ctx.theme.good, `▼ ${L(T('pod plánem', 'under plan'))}`],
-    ['#e4e2e0', `${L(T('v toleranci', 'within'))} ${tolText(o.tol)}`],
+    [tolFill(ctx.theme), `${L(T('v toleranci', 'within'))} ${tolText(o.tol)}`],
   ];
   let lx = 4;
   for (const [c, s] of items) {
@@ -555,8 +557,8 @@ const overview = {
           series: [
             { name: T('Odchylka kumulativně', 'Cumulative variance'), values: cv, color: h.theme.primary, width: 2.5 },
             { name: fcName, values: MONTHS.map((mm) => (mm < asof ? null : gap)), color: h.theme.data[1], dash: 'dot', width: 3 },
-            { name: `+${pct(tol, tol < 0.01 ? 1 : 0)} ${L(T('plánu', 'of plan'))}`, values: cumP.map((v) => v * tol), color: '#a19f9d', dash: 'dash', width: 1 },
-            { name: `−${pct(tol, tol < 0.01 ? 1 : 0)} ${L(T('plánu', 'of plan'))}`, values: cumP.map((v) => -v * tol), color: '#a19f9d', dash: 'dash', width: 1 },
+            { name: `+${pct(tol, tol < 0.01 ? 1 : 0)} ${L(T('plánu', 'of plan'))}`, values: cumP.map((v) => v * tol), color: h.theme.ui.ref, dash: 'dash', width: 1 },
+            { name: `−${pct(tol, tol < 0.01 ? 1 : 0)} ${L(T('plánu', 'of plan'))}`, values: cumP.map((v) => -v * tol), color: h.theme.ui.ref, dash: 'dash', width: 1 },
           ],
           format: signed,
           axis,
@@ -584,7 +586,7 @@ const overview = {
           x: months.map((mm) => ({ key: mm, label: monthName(mm), long: `${monthName(mm, true)} ${YEAR}` })),
           series: [
             { name: T('Skutečnost', 'Actual'), values: months.map((mm) => (a.has(mm) ? a.get(mm).amt : null)), color: h.theme.primary },
-            { name: T('Plán', 'Plan'), values: months.map((mm) => (p.has(mm) ? p.get(mm).plan : null)), color: PLAN_FILL },
+            { name: T('Plán', 'Plan'), values: months.map((mm) => (p.has(mm) ? p.get(mm).plan : null)), color: planFill(h.theme) },
           ],
           format: (v) => (v ? czk(v) : '—'),
           axis,
@@ -1322,6 +1324,8 @@ export default {
     neutral: '#8a8886',
     py: '#a9b3c1',
     plan: '#5d6673',
+    // tmavý režim: vlastní kroky ověřené validátorem palet proti tmavé ploše (CVD ΔE ≥ 8, kontrast ≥ 3 : 1)
+    dark: { data: ['#568ad4', '#c58d00', '#b15da3', '#3ca4d3', '#e2693c', '#1f9e8e'] },
   },
   fields: {
     asof: { label: T('Stav k', 'As of'), values: MONTHS.filter((m) => m <= LAST), format: (m) => `${monthName(m, true)} ${YEAR}` },

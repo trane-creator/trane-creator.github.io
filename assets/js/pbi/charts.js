@@ -5,11 +5,14 @@
 // Klik / klepnutí na prvek grafu filtruje ostatní vizuály (křížový výběr).
 
 import { svgEl } from '../util.js';
-import { L, pct, niceDomain, monotonePath, textWidth, fitText, mix, inkOn, axis as axisFmt } from './core.js';
+import { L, pct, niceDomain, monotonePath, textWidth, fitText, mix, inkOn, bestInk, axis as axisFmt } from './core.js';
 
-const INK = '#252423';
-const INK_2 = '#605e5c';
-const GRID = '#e8e8e8';
+// neutrální barvy grafů pro aktuální režim (světlý / tmavý); nastavuje je viewer
+let UI = { ink: '#252423', ink2: '#605e5c', ink3: '#8a8886', label: '#3b3a39', grid: '#e8e8e8', zero: '#c8c6c4', ref: '#8a8886', track: '#edebe9', empty: '#f3f2f1', muted: '#a19f9d', surface: '#ffffff' };
+export function setChartUi(ui) {
+  UI = { ...UI, ...ui };
+}
+
 const FONT = 11;
 
 let uid = 0;
@@ -75,7 +78,7 @@ function yAxis(svg, dom, x0, x1, yScale, format) {
   const g = svgEl('g', { class: 'pc-axis' }, svg);
   for (const t of dom.ticks) {
     const y = yScale(t);
-    svgEl('line', { x1: x0, x2: x1, y1: y, y2: y, stroke: GRID, 'stroke-width': 1, 'shape-rendering': 'crispEdges' }, g);
+    svgEl('line', { x1: x0, x2: x1, y1: y, y2: y, stroke: UI.grid, 'stroke-width': 1, 'shape-rendering': 'crispEdges' }, g);
     text(g, x0 - 8, y + 4, format(t, dom.step), { 'text-anchor': 'end', class: 'pc-tick' });
   }
 }
@@ -241,13 +244,13 @@ export function line(host, o, ctx) {
       svg
     );
     if (selIndex >= 0 && pts[selIndex] && pts[selIndex].y !== null) {
-      svgEl('circle', { cx: pts[selIndex].x, cy: pts[selIndex].y, r: si === 0 ? 4.5 : 3.5, fill: s.color, stroke: '#fff', 'stroke-width': 2 }, svg);
+      svgEl('circle', { cx: pts[selIndex].x, cy: pts[selIndex].y, r: si === 0 ? 4.5 : 3.5, fill: s.color, stroke: UI.surface, 'stroke-width': 2 }, svg);
     }
   });
 
   // vrstva pro najetí myší / klepnutí: sloupec pro každý bod osy X
-  const cross = svgEl('line', { y1: top, y2: top + ph, stroke: INK_2, 'stroke-width': 1, 'stroke-dasharray': '3 3', opacity: 0 }, svg);
-  const dots = o.series.map((s) => svgEl('circle', { r: 4, fill: s.color, stroke: '#fff', 'stroke-width': 2, opacity: 0 }, svg));
+  const cross = svgEl('line', { y1: top, y2: top + ph, stroke: UI.ink2, 'stroke-width': 1, 'stroke-dasharray': '3 3', opacity: 0 }, svg);
+  const dots = o.series.map((s) => svgEl('circle', { r: 4, fill: s.color, stroke: UI.surface, 'stroke-width': 2, opacity: 0 }, svg));
   const showAt = (i) => {
     cross.setAttribute('x1', xAt(i));
     cross.setAttribute('x2', xAt(i));
@@ -358,7 +361,7 @@ export function column(host, o, ctx) {
       }),
     });
   });
-  if (dom.lo < 0) svgEl('line', { x1: left, x2: W - 8, y1: zero, y2: zero, stroke: '#c8c6c4', 'stroke-width': 1 }, svg);
+  if (dom.lo < 0) svgEl('line', { x1: left, x2: W - 8, y1: zero, y2: zero, stroke: UI.zero, 'stroke-width': 1 }, svg);
 }
 
 function roundedBar(x, y, w, h, r, down = false) {
@@ -412,7 +415,7 @@ export function bar(host, o, ctx) {
   } else lo = Math.min(0, ...vals);
   const xAt = (v) => x0 + ((v - lo) / (hi - lo || 1)) * plotW;
   const zero = xAt(0);
-  if (o.diverging || lo < 0) svgEl('line', { x1: zero, x2: zero, y1: 2, y2: rowH * items.length + 2, stroke: '#c8c6c4', 'stroke-width': 1 }, svg);
+  if (o.diverging || lo < 0) svgEl('line', { x1: zero, x2: zero, y1: 2, y2: rowH * items.length + 2, stroke: UI.zero, 'stroke-width': 1 }, svg);
 
   items.forEach((it, i) => {
     const y = 3 + i * rowH;
@@ -426,7 +429,7 @@ export function bar(host, o, ctx) {
     svgEl('path', { d: roundedBarH(xa, by, Math.max(w, it.value ? 1 : 0), bh, 3, it.value < 0), fill: color }, g);
     if (Number.isFinite(it.target)) {
       const tx = xAt(it.target);
-      svgEl('line', { x1: tx, x2: tx, y1: by - 3, y2: by + bh + 3, stroke: INK, 'stroke-width': 2, 'stroke-linecap': 'round' }, g);
+      svgEl('line', { x1: tx, x2: tx, y1: by - 3, y2: by + bh + 3, stroke: UI.ink, 'stroke-width': 2, 'stroke-linecap': 'round' }, g);
     }
     const vx = it.value >= 0 ? Math.max(xAt(it.value), Number.isFinite(it.target) ? xAt(it.target) : 0) + 6 : xAt(it.value) - 6;
     const anchor = it.value >= 0 ? 'start' : 'end';
@@ -441,7 +444,7 @@ export function bar(host, o, ctx) {
           title: L(it.label),
           rows: [
             { color, label: L(o.valueLabel || ''), value: valueTexts[i] },
-            ...(Number.isFinite(it.target) ? [{ color: INK, label: L(o.targetLabel || ''), value: o.format(it.target), dash: 'solid' }] : []),
+            ...(Number.isFinite(it.target) ? [{ color: UI.ink, label: L(o.targetLabel || ''), value: o.format(it.target), dash: 'solid' }] : []),
           ],
         },
     });
@@ -473,7 +476,7 @@ export function donut(host, o, ctx) {
   o.items.forEach((it) => {
     const frac = Math.max(0, it.value) / total;
     const a1 = a0 + frac * Math.PI * 2;
-    const path = svgEl('path', { d: arcPath(cx, cy, R, r, a0, a1), fill: it.color, stroke: '#fff', 'stroke-width': 2, opacity: dimmed(sel, it.key) ? 0.35 : 1 }, svg);
+    const path = svgEl('path', { d: arcPath(cx, cy, R, r, a0, a1), fill: it.color, stroke: UI.surface, 'stroke-width': 2, opacity: dimmed(sel, it.key) ? 0.35 : 1 }, svg);
     mark(ctx, path, {
       key: it.key,
       field: o.field,
@@ -536,15 +539,15 @@ export function czMap(host, o, ctx) {
   const sel = o.field ? ctx.selectedKey(o.field) : null;
   const base = o.color || ctx.theme.primary;
   const colorFor = (v) => {
-    if (!Number.isFinite(v)) return '#f3f2f1';
+    if (!Number.isFinite(v)) return UI.empty;
     if (o.diverging) {
       const { mid = 0, pos = ctx.theme.good, neg = ctx.theme.bad } = o.diverging;
       const span = Math.max(Math.abs(max - mid), Math.abs(min - mid)) || 1;
       const t = (v - mid) / span;
-      return t >= 0 ? mix('#f3f2f1', pos, 0.18 + 0.82 * t) : mix('#f3f2f1', neg, 0.18 + 0.82 * -t);
+      return t >= 0 ? mix(UI.empty, pos, 0.18 + 0.82 * t) : mix(UI.empty, neg, 0.18 + 0.82 * -t);
     }
     const t = (v - min) / (max - min || 1);
-    return mix('#ffffff', base, 0.16 + 0.84 * t);
+    return mix(UI.surface, base, 0.16 + 0.84 * t);
   };
   const hexPath = (cx, cy) => {
     let d = '';
@@ -560,8 +563,8 @@ export function czMap(host, o, ctx) {
     const v = o.values[id];
     const fill = colorFor(v);
     const g = svgEl('g', { opacity: dimmed(sel, id) ? 0.4 : 1 }, svg);
-    const hex = svgEl('path', { d: hexPath(cx, cy), fill, stroke: id === sel ? INK : '#ffffff', 'stroke-width': id === sel ? 2.5 : 1.5 }, g);
-    const ink = inkOn(fill);
+    const hex = svgEl('path', { d: hexPath(cx, cy), fill, stroke: id === sel ? UI.ink : UI.surface, 'stroke-width': id === sel ? 2.5 : 1.5 }, g);
+    const ink = bestInk(fill);
     if (r > 15) {
       text(g, cx, cy + (r > 26 ? -2 : 4), id, { 'text-anchor': 'middle', class: 'pc-hex-id', fill: ink });
       if (r > 26 && Number.isFinite(v)) text(g, cx, cy + 12, o.short ? o.short(v) : o.format(v), { 'text-anchor': 'middle', class: 'pc-hex-v', fill: ink });
@@ -642,7 +645,7 @@ export function waterfall(host, o, ctx) {
     svgEl('rect', { x, y: yTop, width: bw, height: Math.max(1, yBot - yTop), rx: 2, fill: color }, g);
     if (i < bars.length - 1) {
       const yc = yAt(b.to);
-      svgEl('line', { x1: x + bw, x2: x + step, y1: yc, y2: yc, stroke: '#a19f9d', 'stroke-width': 1, 'stroke-dasharray': '2 2' }, svg);
+      svgEl('line', { x1: x + bw, x2: x + step, y1: yc, y2: yc, stroke: UI.ref, 'stroke-width': 1, 'stroke-dasharray': '2 2' }, svg);
     }
     const label = valueText(b);
     if (b.total || !crowded) {
@@ -681,11 +684,11 @@ export function gauge(host, o, ctx) {
   const cy = R + 8;
   const t = (v) => Math.max(0, Math.min(1, (v - o.min) / (o.max - o.min)));
   const ang = (v) => Math.PI + t(v) * Math.PI;
-  svgEl('path', { d: arcPath(cx, cy, R, r, Math.PI, Math.PI * 2), fill: '#edebe9' }, svg);
+  svgEl('path', { d: arcPath(cx, cy, R, r, Math.PI, Math.PI * 2), fill: UI.track }, svg);
   svgEl('path', { d: arcPath(cx, cy, R, r, Math.PI, ang(o.value)), fill: o.color || ctx.theme.primary }, svg);
   if (Number.isFinite(o.target)) {
     const a = ang(o.target);
-    svgEl('line', { x1: cx + (r - 6) * Math.cos(a), y1: cy + (r - 6) * Math.sin(a), x2: cx + (R + 6) * Math.cos(a), y2: cy + (R + 6) * Math.sin(a), stroke: INK, 'stroke-width': 2.5, 'stroke-linecap': 'round' }, svg);
+    svgEl('line', { x1: cx + (r - 6) * Math.cos(a), y1: cy + (r - 6) * Math.sin(a), x2: cx + (R + 6) * Math.cos(a), y2: cy + (R + 6) * Math.sin(a), stroke: UI.ink, 'stroke-width': 2.5, 'stroke-linecap': 'round' }, svg);
   }
   text(svg, cx, cy - 6, o.format(o.value), { 'text-anchor': 'middle', class: 'pc-gauge-v' });
   text(svg, cx - (R + r) / 2, cy + 16, o.format(o.min), { 'text-anchor': 'middle', class: 'pc-tick' });
@@ -693,7 +696,7 @@ export function gauge(host, o, ctx) {
   const hit = svgEl('rect', { x: cx - R, y: 0, width: R * 2, height: cy, fill: 'transparent' }, svg);
   mark(ctx, hit, {
     label: L(o.label),
-    tip: () => ({ title: L(o.label), rows: [{ color: o.color || ctx.theme.primary, label: L(o.valueLabel || ''), value: o.format(o.value) }, ...(Number.isFinite(o.target) ? [{ color: INK, label: L(o.targetLabel || ''), value: o.format(o.target) }] : [])] }),
+    tip: () => ({ title: L(o.label), rows: [{ color: o.color || ctx.theme.primary, label: L(o.valueLabel || ''), value: o.format(o.value) }, ...(Number.isFinite(o.target) ? [{ color: UI.ink, label: L(o.targetLabel || ''), value: o.format(o.target) }] : [])] }),
   });
 }
 
@@ -720,7 +723,7 @@ export function funnel(host, o, ctx) {
     const color = it.color || o.color || ctx.theme.primary;
     svgEl('rect', { x, y: y + 2, width: w, height: rowH - 4, rx: 3, fill: color }, g);
     text(g, labelW - 6, y + rowH / 2 + 4, fitText(L(it.label), labelW - 8), { 'text-anchor': 'end', class: 'pc-cat' });
-    if (w > 60) text(g, x + w / 2, y + rowH / 2 + 4, o.format(it.value), { 'text-anchor': 'middle', class: 'pc-dlabel', fill: inkOn(color) });
+    if (w > 60) text(g, x + w / 2, y + rowH / 2 + 4, o.format(it.value), { 'text-anchor': 'middle', class: 'pc-dlabel', style: `fill:${bestInk(color)}` });
     const conv = i === 0 ? '' : pctText(it.value / o.items[0].value);
     text(g, W - 4, y + rowH / 2 + 4, conv, { 'text-anchor': 'end', class: 'pc-legend-v' });
     const hit = svgEl('rect', { x: 0, y, width: W, height: rowH, fill: 'transparent' }, svg);
@@ -776,8 +779,8 @@ export function scatter(host, o, ctx) {
     const t = text(svg, 10, top + ph / 2, L(o.yLabel), { 'text-anchor': 'middle', class: 'pc-axis-t' });
     t.setAttribute('transform', `rotate(-90 10 ${top + ph / 2})`);
   }
-  if (Number.isFinite(o.refX)) svgEl('line', { x1: xAt(o.refX), x2: xAt(o.refX), y1: top, y2: top + ph, stroke: '#8a8886', 'stroke-dasharray': '4 3' }, svg);
-  if (Number.isFinite(o.refY)) svgEl('line', { x1: left, x2: left + pw, y1: yAt(o.refY), y2: yAt(o.refY), stroke: '#8a8886', 'stroke-dasharray': '4 3' }, svg);
+  if (Number.isFinite(o.refX)) svgEl('line', { x1: xAt(o.refX), x2: xAt(o.refX), y1: top, y2: top + ph, stroke: UI.ref, 'stroke-dasharray': '4 3' }, svg);
+  if (Number.isFinite(o.refY)) svgEl('line', { x1: left, x2: left + pw, y1: yAt(o.refY), y2: yAt(o.refY), stroke: UI.ref, 'stroke-dasharray': '4 3' }, svg);
   const sizes = pts.map((p) => p.size || 1);
   const smax = Math.max(...sizes);
   const sel = o.field ? ctx.selectedKey(o.field) : null;
@@ -816,8 +819,8 @@ export function scatter(host, o, ctx) {
     const p = pts[i];
     const rad = radOf(i);
     const color = p.color || ctx.theme.primary;
-    const c = svgEl('circle', { cx: xAt(p.x), cy: yAt(p.y), r: rad, fill: color, 'fill-opacity': 0.78, stroke: '#fff', 'stroke-width': 1.5, opacity: dimmed(sel, p.key) ? 0.3 : 1 }, svg);
-    if (p.key === sel) c.setAttribute('stroke', INK);
+    const c = svgEl('circle', { cx: xAt(p.x), cy: yAt(p.y), r: rad, fill: color, 'fill-opacity': 0.78, stroke: UI.surface, 'stroke-width': 1.5, opacity: dimmed(sel, p.key) ? 0.3 : 1 }, svg);
+    if (p.key === sel) c.setAttribute('stroke', UI.ink);
     mark(ctx, c, {
       key: p.key,
       field: o.field,

@@ -987,6 +987,8 @@ export default {
     bad: '#c4314b',
     py: '#9aa5a0',
     plan: '#3b3a39',
+    // tmavý režim: vlastní kroky ověřené validátorem palet proti tmavé ploše (CVD ΔE ≥ 8, kontrast ≥ 3 : 1)
+    dark: { data: ['#409e70', '#e67516', '#3d8fd1', '#db376f', '#73a430', '#9771d8'] },
   },
   fields: {
     year: { label: T('Rok', 'Year'), values: [2025, 2026] },

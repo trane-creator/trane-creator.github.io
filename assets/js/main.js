@@ -62,6 +62,11 @@ function initTheme() {
   };
 
   if (btn) btn.addEventListener('click', () => apply(current() === 'dark' ? 'light' : 'dark', true));
+  // přepínač v liště reportu žádá o změnu vzhledu celého webu
+  document.addEventListener('themerequest', (e) => {
+    e.preventDefault();
+    apply(e.detail && e.detail.theme === 'dark' ? 'dark' : 'light', true);
+  });
   media.addEventListener('change', (e) => {
     let stored = null;
     try { stored = localStorage.getItem('theme'); } catch (err) { /* nic */ }

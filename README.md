@@ -27,7 +27,6 @@ Web: **https://trane-creator.github.io**
 | E-mail, LinkedIn, životopis (PDF), fotka, certifikace | `data/profile.js` | Vyplňte hodnoty v uvozovkách. Prázdná hodnota = prvek se na webu nezobrazí, takže nic nevisí napůl. |
 | Texty o vás | `index.html` (úvod, O mně, AI v reportingu, přístup, toolbox) | dvojice `<span lang="cs">` / `<span lang="en">` |
 | Poznámky architekta | `index.html`, sekce `id="poznamky"` | tři karty se zdroji – upravte nebo přidejte vlastní |
-| Štítky „právě se učím“ | `index.html` (toolbox) | `class="is-learning"` – smazáním se z čárkovaného štítku stane běžný |
 | Reporty | `data/reports.js` | viz kapitola 3 |
 
 `data/profile.js` se dá upravit přímo na GitHubu (ikona tužky). Fotku nahrajte do `assets/img/`

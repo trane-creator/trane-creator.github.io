@@ -5,9 +5,9 @@
 // Popis definice reportu je v assets/js/pbi/README.md.
 
 import { el } from '../util.js';
-import { getLang, L, date, clamp } from './core.js';
+import { getLang, L, date, clamp, shiftL, tint, bestInk, luminance } from './core.js';
 import { createEngine } from './engine.js';
-import { CHARTS, toTable } from './charts.js';
+import { CHARTS, toTable, setChartUi } from './charts.js';
 import { matrix, matrixTable } from './tables.js';
 import { slicer, filterCard, valueLabel, fieldLabel } from './slicers.js';
 import { renderBlocks } from './about.js';
@@ -72,6 +72,8 @@ const TXT = {
     prevSheet: 'Předchozí list',
     nextSheet: 'Další list',
     loading: 'Načítám report…',
+    toDark: 'Přepnout na tmavý režim',
+    toLight: 'Přepnout na světlý režim',
   },
   en: {
     close: 'Close report',
@@ -131,6 +133,8 @@ const TXT = {
     prevSheet: 'Previous sheet',
     nextSheet: 'Next sheet',
     loading: 'Loading the report…',
+    toDark: 'Switch to dark mode',
+    toLight: 'Switch to light mode',
   },
 };
 
@@ -146,6 +150,57 @@ const DEFAULT_THEME = {
   py: '#a19f9d',
   plan: '#252423',
 };
+
+// neutrální barvy pro grafy (v CSS jim odpovídají proměnné --pv-*)
+const UI = {
+  light: { ink: '#252423', ink2: '#605e5c', ink3: '#8a8886', label: '#3b3a39', grid: '#e8e8e8', zero: '#c8c6c4', ref: '#8a8886', track: '#edebe9', empty: '#f3f2f1', muted: '#a19f9d', surface: '#ffffff', surface2: '#fafafa' },
+  dark: { ink: '#ebe9e6', ink2: '#b6b3af', ink3: '#94918d', label: '#d4d1cd', grid: '#34363b', zero: '#5c5e63', ref: '#8f8c88', track: '#34363b', empty: '#2a2c31', muted: '#77746f' },
+};
+
+/** Vzhled webu (světlý / tmavý) – report se mu přizpůsobí. */
+const siteMode = () => (document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light');
+
+/**
+ * Barvy reportu pro daný režim. Tmavý režim má vlastní kroky: report je může zadat v theme.dark
+ * (ověřené validátorem palet proti tmavé ploše), jinak se odvodí v OKLCH – stejný odstín,
+ * světlost posunutá tak, aby značky měly na tmavé ploše kontrast aspoň 3 : 1.
+ */
+function resolveTheme(base, mode) {
+  if (mode !== 'dark') return { ...base, mode, ui: UI.light, onPrimary: '#ffffff' };
+  const d = base.dark || {};
+  const data = d.data || base.data.map((c) => shiftL(c, 0.62, 0.7));
+  const primary = d.primary || (base.primary === base.data[0] ? data[0] : shiftL(base.primary, 0.62, 0.7));
+  const lightHead = luminance(base.header.bg) > 0.3;
+  const header = lightHead
+    ? { bg: tint(base.primary, 0.23, 0.02), fg: UI.dark.ink, sub: UI.dark.ink2, accent: shiftL(base.header.accent || base.accent, 0.72, 0.8) }
+    : { ...base.header };
+  return {
+    ...base,
+    mode,
+    primary,
+    accent: d.accent || shiftL(base.accent, 0.66, 0.76),
+    canvas: d.canvas || tint(base.primary, 0.19, 0.012),
+    header: { ...header, ...(d.header || {}) },
+    data,
+    good: d.good || shiftL(base.good, 0.7, 0.76),
+    bad: d.bad || shiftL(base.bad, 0.66, 0.72),
+    neutral: d.neutral || UI.dark.ref,
+    py: d.py || shiftL(base.py, 0.55, 0.58),
+    plan: d.plan || shiftL(base.plan, 0.84, 0.88),
+    ui: { ...UI.dark, surface: d.surface || tint(base.primary, 0.255, 0.008), surface2: tint(base.primary, 0.225, 0.008) },
+    onPrimary: bestInk(primary),
+  };
+}
+
+/** Přepne vzhled celého webu; když web neposlouchá (samostatná stránka), nastaví ho sám. */
+function requestSiteMode(mode) {
+  const ev = new CustomEvent('themerequest', { detail: { theme: mode }, cancelable: true });
+  document.dispatchEvent(ev);
+  if (ev.defaultPrevented) return;
+  document.documentElement.setAttribute('data-theme', mode);
+  try { localStorage.setItem('theme', mode); } catch (e) { /* soukromé okno */ }
+  document.dispatchEvent(new CustomEvent('themechange', { detail: { theme: mode } }));
+}
 
 // výchozí výšky vizuálů v úzkém (mobilním) rozvržení
 const STACK_H = { card: 118, slicer: 74, line: 250, column: 250, bar: 260, donut: 240, map: 270, waterfall: 260, gauge: 190, funnel: 230, scatter: 280, matrix: 380, table: 380, text: 0, custom: 320 };
@@ -164,7 +219,10 @@ function keepFocus(root, render) {
 
 export function mountViewer(host, def, { onClose } = {}) {
   const engine = createEngine(def);
-  const theme = { ...DEFAULT_THEME, ...(def.theme || {}), header: { ...DEFAULT_THEME.header, ...((def.theme && def.theme.header) || {}) } };
+  const baseTheme = { ...DEFAULT_THEME, ...(def.theme || {}), header: { ...DEFAULT_THEME.header, ...((def.theme && def.theme.header) || {}) } };
+  // jeden objekt po celou dobu: vizuály si ho berou z kontextu, při přepnutí režimu se jen přepíše obsah
+  const theme = {};
+  let mode = '';
   const qlik = def.skin === 'qlik';
   const t = () => TXT[getLang()];
   const wideScreen = () => window.innerWidth >= 1180;
@@ -193,18 +251,32 @@ export function mountViewer(host, def, { onClose } = {}) {
 
   /* ---------- kostra ---------- */
   const root = el('div', { class: `pv${qlik ? ' is-qlik' : ''}` });
-  const vars = {
-    '--t-primary': theme.primary,
-    '--t-accent': theme.accent,
-    '--t-canvas': theme.canvas,
-    '--t-head-bg': theme.header.bg,
-    '--t-head-fg': theme.header.fg,
-    '--t-head-sub': theme.header.sub || theme.header.fg,
-    '--t-head-accent': theme.header.accent || theme.accent,
-    '--t-good': theme.good,
-    '--t-bad': theme.bad,
-  };
-  for (const [k, v] of Object.entries(vars)) root.style.setProperty(k, v);
+  function applyMode(next) {
+    mode = next;
+    for (const k of Object.keys(theme)) delete theme[k];
+    Object.assign(theme, resolveTheme(baseTheme, mode));
+    const vars = {
+      '--t-primary': theme.primary,
+      '--t-on-primary': theme.onPrimary,
+      '--t-accent': theme.accent,
+      '--t-canvas': theme.canvas,
+      '--t-head-bg': theme.header.bg,
+      '--t-head-fg': theme.header.fg,
+      '--t-head-sub': theme.header.sub || theme.header.fg,
+      '--t-head-accent': theme.header.accent || theme.accent,
+      '--t-good': theme.good,
+      '--t-bad': theme.bad,
+      '--pv-surface': mode === 'dark' ? theme.ui.surface : null,
+      '--pv-surface-2': mode === 'dark' ? theme.ui.surface2 : null,
+    };
+    for (const [k, v] of Object.entries(vars)) {
+      if (v) root.style.setProperty(k, v);
+      else root.style.removeProperty(k);
+    }
+    root.classList.toggle('is-dark', mode === 'dark');
+    setChartUi(theme.ui);
+  }
+  applyMode(siteMode());
 
   const bar = el('header', { class: 'pv-bar' });
   const selBar = el('div', { class: 'ql-selbar' });
@@ -386,6 +458,7 @@ export function mountViewer(host, def, { onClose } = {}) {
           { class: 'pv-bar-r' },
           el('div', { class: 'ql-sheetnav' }, prev, el('span', { class: 'ql-sheet-n' }, `${u.sheet} ${i + 1}/${pages.length}`), next),
           barButton('about', 'info', u.about, u.aboutShort, openDrawer),
+          modeButton(),
           closeButton()
         )
       );
@@ -424,13 +497,21 @@ export function mountViewer(host, def, { onClose } = {}) {
         ),
         el('span', { class: 'pv-badge', title: u.sampleLong }, u.sample)
       ),
-      el('div', { class: 'pv-bar-r' }, ...extra, resetBtn, barButton('about', 'info', u.about, u.aboutShort, openDrawer), filtersBtn, closeButton())
+      el('div', { class: 'pv-bar-r' }, ...extra, resetBtn, barButton('about', 'info', u.about, u.aboutShort, openDrawer), filtersBtn, modeButton(), closeButton())
     );
   }
 
   function barButton(key, iconName, label, short, onClick) {
     const b = el('button', { type: 'button', class: 'pv-btn', 'data-fk': `bar-${key}`, 'aria-label': label, title: label }, pIcon(iconName), el('span', { class: 'pv-btn-t' }, short));
     b.addEventListener('click', onClick);
+    return b;
+  }
+
+  function modeButton() {
+    const u = t();
+    const label = mode === 'dark' ? u.toLight : u.toDark;
+    const b = el('button', { type: 'button', class: 'pv-icon-btn pv-mode', 'data-fk': 'bar-mode', 'aria-label': label, title: label }, pIcon(mode === 'dark' ? 'sun' : 'moon'));
+    b.addEventListener('click', () => requestSiteMode(mode === 'dark' ? 'light' : 'dark'));
     return b;
   }
 
@@ -1057,6 +1138,17 @@ export function mountViewer(host, def, { onClose } = {}) {
   };
   document.addEventListener('langchange', onLang);
 
+  // změna vzhledu webu (i z přepínače v liště reportu): stejné překreslení jako při změně jazyka
+  const onTheme = () => {
+    const next = siteMode();
+    if (next === mode) return;
+    applyMode(next);
+    tip.hide();
+    popover.close(false);
+    keepFocus(root, renderAll);
+  };
+  document.addEventListener('themechange', onTheme);
+
   renderAll();
   lastSize = `${canvasScroll.clientWidth}x${canvasScroll.clientHeight}`;
 
@@ -1084,6 +1176,7 @@ export function mountViewer(host, def, { onClose } = {}) {
       cancelAnimationFrame(raf);
       window.removeEventListener('resize', onWinResize);
       document.removeEventListener('langchange', onLang);
+      document.removeEventListener('themechange', onTheme);
       host.replaceChildren();
     },
   };

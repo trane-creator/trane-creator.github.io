@@ -285,6 +285,70 @@ export function luminance(hex) {
 
 export const inkOn = (hex) => (luminance(hex) > 0.4 ? '#252423' : '#ffffff');
 
+/** Kontrastní poměr WCAG dvou barev. */
+export function contrast(a, b) {
+  const x = luminance(a);
+  const y = luminance(b);
+  return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
+}
+
+/** Tmavý, nebo světlý text – ten, který má na dané ploše vyšší kontrast. */
+export const bestInk = (bg, dark = '#1b1a19', light = '#ffffff') => (contrast(bg, dark) >= contrast(bg, light) ? dark : light);
+
+/* ---------- OKLCH: z něj se odvozují barvy pro tmavý režim ---------- */
+
+const toLin = (c) => (c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4));
+const toGam = (c) => (c <= 0.0031308 ? 12.92 * c : 1.055 * Math.pow(c, 1 / 2.4) - 0.055);
+
+/** '#0f7b4f' → [L, C, h] (h v radiánech). */
+export function toOklch(hex) {
+  const [r, g, b] = hexToRgb(hex).map((v) => toLin(v / 255));
+  const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
+  const m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
+  const s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
+  const A = 1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s;
+  const B = 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s;
+  return [0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s, Math.hypot(A, B), Math.atan2(B, A)];
+}
+
+function oklchToLinRgb(L, C, h) {
+  const A = C * Math.cos(h);
+  const B = C * Math.sin(h);
+  const l = (L + 0.3963377774 * A + 0.2158037573 * B) ** 3;
+  const m = (L - 0.1055613458 * A - 0.0638541728 * B) ** 3;
+  const s = (L - 0.0894841775 * A - 1.291485548 * B) ** 3;
+  return [4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s, -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s, -0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s];
+}
+
+/** [L, C, h] → hex; mimo sRGB ubírá sytost (odstín i světlost drží). */
+export function fromOklch(L, C, h) {
+  const inGamut = (c) => c.every((v) => v >= -1e-4 && v <= 1 + 1e-4);
+  let rgb = oklchToLinRgb(L, C, h);
+  if (!inGamut(rgb)) {
+    let lo = 0;
+    let hi = C;
+    for (let i = 0; i < 22; i++) {
+      const mid = (lo + hi) / 2;
+      if (inGamut(oklchToLinRgb(L, mid, h))) lo = mid;
+      else hi = mid;
+    }
+    rgb = oklchToLinRgb(L, lo, h);
+  }
+  return `#${rgb.map((v) => Math.round(toGam(Math.min(1, Math.max(0, v))) * 255).toString(16).padStart(2, '0')).join('')}`;
+}
+
+/** Stejný odstín, světlost posunutá do pásma lo–hi (pro značky na tmavé ploše). */
+export function shiftL(hex, lo, hi = lo) {
+  const [L, C, h] = toOklch(hex);
+  return fromOklch(Math.min(hi, Math.max(lo, L)), C, h);
+}
+
+/** Tmavá plocha s nádechem barvy značky: světlost L, sytost nejvýš maxC. */
+export function tint(hex, L, maxC = 0.02) {
+  const [, C, h] = toOklch(hex);
+  return fromOklch(L, Math.min(C, maxC), h);
+}
+
 /* ---------- měření textu ---------- */
 
 let measureCtx = null;

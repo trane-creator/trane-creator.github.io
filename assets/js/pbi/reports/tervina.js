@@ -466,7 +466,7 @@ const nodeOf = (q) => {
 
 /* ---------- vlastní vizuál: diagram architektury ---------- */
 
-const KIND_COLOR = (theme) => ({ src: '#8a8886', proc: theme.data[3], store: theme.data[0], model: theme.data[2], use: theme.data[5], ai: theme.data[4] });
+const KIND_COLOR = (theme) => ({ src: theme.ui.ref, proc: theme.data[3], store: theme.data[0], model: theme.data[2], use: theme.data[5], ai: theme.data[4] });
 
 function archVisual(host, ctx, d) {
   const { variant, node, engine } = d;
@@ -532,7 +532,7 @@ function archVisual(host, ctx, d) {
     svgEl('path', { d: 'M0,0L8,4L0,8z', fill: color }, m);
   };
   const uid = `${ctx.id}-m`;
-  const cFlow = '#b3b0ad';
+  const cFlow = ctx.theme.mode === 'dark' ? '#6e7076' : '#b3b0ad';
   const cLine = ctx.theme.primary;
   const cByp = ctx.theme.data[1];
   marker(`${uid}-f`, cFlow);
@@ -946,7 +946,7 @@ const opsPage = {
           value: x.size / LIMIT_MB,
           target: 1,
           color: x.size / LIMIT_MB > 0.85 ? h.theme.bad : h.theme.primary,
-          tip: { title: itemName(x.item), rows: [{ color: h.theme.primary, label: L(T('Velikost', 'Size')), value: `${count(x.size)} MB` }, { color: '#252423', label: L(T('Limit Pro', 'Pro limit')), value: `${count(LIMIT_MB)} MB`, dash: 'solid' }] },
+          tip: { title: itemName(x.item), rows: [{ color: h.theme.primary, label: L(T('Velikost', 'Size')), value: `${count(x.size)} MB` }, { color: h.theme.ui.ink, label: L(T('Limit Pro', 'Pro limit')), value: `${count(LIMIT_MB)} MB`, dash: 'solid' }] },
         }));
         return { field: 'item', items, max: 1.08, format: (v) => pct(v, 0), valueLabel: T('Podíl limitu', 'Share of limit'), targetLabel: T('Limit Pro (1 GB)', 'Pro limit (1 GB)') };
       },
@@ -1457,11 +1457,13 @@ WITH (
    ===================================================================== */
 
 const CSS = `
+.pv[data-report="tervina"] { --tv-flow: #b3b0ad; }
+.pv.is-dark[data-report="tervina"] { --tv-flow: #6e7076; }
 .pv[data-report="tervina"] .tv-arch { position: absolute; inset: 0; overflow: auto; overscroll-behavior: contain; }
 .pv[data-report="tervina"] .tv-legend { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 0 0 6px; font-size: 11px; color: var(--pv-ink-2); }
 .pv[data-report="tervina"] .tv-lg { display: inline-flex; align-items: center; gap: 6px; }
-.pv[data-report="tervina"] .tv-lg::before { content: ""; width: 20px; height: 0; border-top: 2px solid #b3b0ad; }
-.pv[data-report="tervina"] .tv-lg.is-line::before { border-top-color: #4458b8; }
+.pv[data-report="tervina"] .tv-lg::before { content: ""; width: 20px; height: 0; border-top: 2px solid var(--tv-flow); }
+.pv[data-report="tervina"] .tv-lg.is-line::before { border-top-color: var(--t-primary); }
 .pv[data-report="tervina"] .tv-lg.is-bypass::before { border-top: 2px dashed #e4604f; }
 .pv[data-report="tervina"] .tv-board { position: relative; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); column-gap: 18px; min-width: 820px; padding-bottom: 36px; }
 .pv[data-report="tervina"] .tv-edges { position: absolute; left: 0; top: 0; pointer-events: none; z-index: 0; overflow: visible; }
@@ -1469,29 +1471,29 @@ const CSS = `
 .pv[data-report="tervina"] .tv-stage { margin: 0 0 8px; font-size: 11.5px; font-weight: 600; color: var(--pv-ink); text-transform: uppercase; letter-spacing: .03em; }
 .pv[data-report="tervina"] .tv-stage small { display: block; font-size: 10.5px; font-weight: 400; text-transform: none; letter-spacing: 0; color: var(--pv-ink-2); }
 .pv[data-report="tervina"] .tv-nodes { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 7px; }
-.pv[data-report="tervina"] .tv-node { display: block; width: 100%; min-height: 46px; padding: 6px 8px 6px 10px; text-align: left; font: inherit; color: var(--pv-ink); background: #fff; border: 1px solid var(--pv-line); border-left: 4px solid var(--c); border-radius: 6px; cursor: pointer; touch-action: manipulation; }
-.pv[data-report="tervina"] .tv-node:hover { background: #f7f8fc; }
-.pv[data-report="tervina"] .tv-node:focus-visible { outline: 2px solid #4458b8; outline-offset: 2px; }
+.pv[data-report="tervina"] .tv-node { display: block; width: 100%; min-height: 46px; padding: 6px 8px 6px 10px; text-align: left; font: inherit; color: var(--pv-ink); background: var(--pv-surface); border: 1px solid var(--pv-line); border-left: 4px solid var(--c); border-radius: 6px; cursor: pointer; touch-action: manipulation; }
+.pv[data-report="tervina"] .tv-node:hover { background: var(--pv-tint); }
+.pv[data-report="tervina"] .tv-node:focus-visible { outline: 2px solid var(--t-primary); outline-offset: 2px; }
 .pv[data-report="tervina"] .tv-node.is-lin { border-color: var(--c); }
-.pv[data-report="tervina"] .tv-node.is-sel { box-shadow: 0 0 0 2px var(--c); background: #f4f6fd; }
+.pv[data-report="tervina"] .tv-node.is-sel { box-shadow: 0 0 0 2px var(--c); background: var(--pv-tint); }
 .pv[data-report="tervina"] .tv-node.is-dim { opacity: .5; }
 .pv[data-report="tervina"] .tv-node.is-na { border-style: dashed; border-left-style: solid; }
 .pv[data-report="tervina"] .tv-node-name { display: block; font-size: 12px; font-weight: 600; line-height: 1.25; }
 .pv[data-report="tervina"] .tv-node-tech { display: block; margin-top: 1px; font-size: 10.5px; line-height: 1.3; color: var(--pv-ink-2); }
-.pv[data-report="tervina"] .tv-node-flag { display: block; margin-top: 2px; font-size: 10.5px; font-weight: 600; color: #b4232f; }
+.pv[data-report="tervina"] .tv-node-flag { display: block; margin-top: 2px; font-size: 10.5px; font-weight: 600; color: var(--pv-bad-ink); }
 .pv[data-report="tervina"] .tv-arch.is-narrow .tv-board { display: flex; flex-direction: column; gap: 4px; min-width: 0; padding-bottom: 4px; }
 .pv[data-report="tervina"] .tv-arch.is-narrow .tv-nodes { display: grid; grid-template-columns: 1fr 1fr; justify-content: stretch; }
 .pv[data-report="tervina"] .tv-arch.is-narrow .tv-col:not(:last-child)::after { content: "↓"; align-self: center; margin-top: 2px; color: var(--pv-ink-3); }
 .pv[data-report="tervina"] .tv-scroll { position: absolute; inset: 0; overflow: auto; overscroll-behavior: contain; }
 .pv[data-report="tervina"] .tv-kick { margin: 0 0 2px; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; color: var(--pv-ink-2); }
 .pv[data-report="tervina"] .tv-dh { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 4px; font-size: 16px; }
-.pv[data-report="tervina"] .tv-badge { padding: 1px 8px; font-size: 11px; font-weight: 600; color: #b4232f; border: 1px solid #b4232f; border-radius: 10px; }
+.pv[data-report="tervina"] .tv-badge { padding: 1px 8px; font-size: 11px; font-weight: 600; color: var(--pv-bad-ink); border: 1px solid var(--pv-bad-ink); border-radius: 10px; }
 .pv[data-report="tervina"] .tv-tech, .pv[data-report="tervina"] .tv-desc, .pv[data-report="tervina"] .tv-io { margin: 0 0 6px; font-size: 12.5px; line-height: 1.45; }
 .pv[data-report="tervina"] .tv-io { font-size: 11.5px; color: var(--pv-ink-2); }
 .pv[data-report="tervina"] .tv-sep { margin: 0 6px; }
 .pv[data-report="tervina"] .tv-boxes { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 8px; margin: 6px 0; }
-.pv[data-report="tervina"] .tv-box { padding: 6px 10px 8px; border-radius: 6px; border-left: 4px solid #d9a21b; background: #fdf7e8; }
-.pv[data-report="tervina"] .tv-box.is-tip { border-left-color: #1f9e78; background: #eef8f4; }
+.pv[data-report="tervina"] .tv-box { padding: 6px 10px 8px; border-radius: 6px; border-left: 4px solid #d9a21b; background: var(--pv-warn-bg); }
+.pv[data-report="tervina"] .tv-box.is-tip { border-left-color: #1f9e78; background: var(--pv-good-bg); }
 .pv[data-report="tervina"] .tv-box h4 { margin: 0 0 2px; font-size: 11.5px; font-weight: 600; }
 .pv[data-report="tervina"] .tv-box p { margin: 0; font-size: 12px; line-height: 1.45; }
 .pv[data-report="tervina"] .tv-profile { margin: 0; }
@@ -1500,9 +1502,9 @@ const CSS = `
 .pv[data-report="tervina"] .tv-prow dd { margin: 0; font-size: 12.5px; line-height: 1.45; }
 .pv[data-report="tervina"] .tv-gov { width: 100%; border-collapse: collapse; font-size: 12px; }
 .pv[data-report="tervina"] .tv-gov th, .pv[data-report="tervina"] .tv-gov td { padding: 6px 8px; text-align: left; vertical-align: top; border-top: 1px solid var(--pv-line-2); line-height: 1.35; }
-.pv[data-report="tervina"] .tv-gov thead th { position: sticky; top: 0; background: #fff; border-top: 0; border-bottom: 1px solid var(--pv-line); font-size: 11px; color: var(--pv-ink-2); }
+.pv[data-report="tervina"] .tv-gov thead th { position: sticky; top: 0; background: var(--pv-surface); border-top: 0; border-bottom: 1px solid var(--pv-line); font-size: 11px; color: var(--pv-ink-2); }
 .pv[data-report="tervina"] .tv-gov tbody th small { display: block; font-size: 10.5px; font-weight: 400; color: var(--pv-ink-3); }
-.pv[data-report="tervina"] .tv-gov td.is-same { text-align: center; color: var(--pv-ink-2); background: #f7f8fc; }
+.pv[data-report="tervina"] .tv-gov td.is-same { text-align: center; color: var(--pv-ink-2); background: var(--pv-tint); }
 `;
 
 export default {
@@ -1521,6 +1523,8 @@ export default {
     bad: '#b4232f',
     py: '#9a9ba8',
     plan: '#3b3a39',
+    // tmavý režim: vlastní kroky ověřené validátorem palet proti tmavé ploše (CVD ΔE ≥ 8, kontrast ≥ 3 : 1)
+    dark: { data: ['#6881e5', '#e76251', '#22a07a', '#c99400', '#a2699e', '#35a7ca'] },
   },
   fields: {
     variant: { label: T('Varianta platformy', 'Platform variant'), values: VARIANTS.map((v) => v.id), format: (v) => (v === 'today' ? L(T('Dnes', 'Today')) : v === 'fabric' ? 'Fabric' : 'Azure') },

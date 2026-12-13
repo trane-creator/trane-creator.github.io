@@ -1167,7 +1167,7 @@ html.dialog-open { overflow: hidden; }
 
 /* report na celou obrazovku (prohlížeč ve stylu Power BI, styly v pbi.css) */
 .rdialog.is-viewer {
-  /* report je vždy světlý – i když je web v tmavém režimu */
+  /* report má vlastní neutrální barvy podle režimu webu (tmavý níže) */
   --text: #252423;
   --text-2: #605e5c;
   --text-3: #8a8886;
@@ -1191,17 +1191,30 @@ html.dialog-open { overflow: hidden; }
   box-shadow: none;
   color-scheme: light;
 }
+:root[data-theme="dark"] .rdialog.is-viewer {
+  --text: #ebe9e6;
+  --text-2: #b6b3af;
+  --text-3: #94918d;
+  --line: #3a3c41;
+  --line-strong: #4d4f55;
+  --surface: #1f2126;
+  --surface-2: #26282d;
+  --surface-3: #2c2e33;
+  background: #15161a;
+  color: #ebe9e6;
+  color-scheme: dark;
+}
 .rdialog.is-viewer[open] { display: block; animation: none; }
 .rdialog.is-viewer.is-closing { animation: none; }
 .rdialog.is-viewer::backdrop { background: rgba(3, 4, 10, .5); -webkit-backdrop-filter: none; backdrop-filter: none; }
 .rdialog.is-viewer.is-closing::backdrop { animation: fade-out .42s ease forwards; }
 .pv-host { position: absolute; inset: 0; }
-.pv-loading { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 14px; padding: 24px; font-size: 15px; color: #605e5c; }
+.pv-loading { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 14px; padding: 24px; font-size: 15px; color: var(--text-2); }
 .rd-spinner { width: 20px; height: 20px; border: 2px solid var(--line-strong); border-top-color: var(--cyan); border-radius: 50%; animation: spin .8s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
-.pv-loading .rd-spinner { border-color: rgba(0, 0, 0, .12); border-top-color: #605e5c; }
-.pv-loading .state { color: #252423; }
-.pv-loading-x { position: absolute; top: max(10px, env(safe-area-inset-top)); right: max(10px, env(safe-area-inset-right)); color: #252423; }
+.pv-loading .rd-spinner { border-color: var(--line); border-top-color: var(--text-2); }
+.pv-loading .state { color: var(--text); }
+.pv-loading-x { position: absolute; top: max(10px, env(safe-area-inset-top)); right: max(10px, env(safe-area-inset-right)); color: var(--text); }
 
 .rd-head {
   display: flex;

@@ -316,7 +316,7 @@ const sales = {
       subtitle: T('Klik filtruje stránku', 'Click to filter the page'),
       at: [8, 3, 4, 4],
       mh: 250,
-      data(q) {
+      data(q, hx) {
         const g = group(R(q, 'sales'), 'category', ['rev']);
         if (!g.size) return noData;
         return {
@@ -326,7 +326,7 @@ const sales = {
           items: CATS.filter((c) => g.has(c.id))
             .map((c) => ({ key: c.id, label: catName(c.id), value: g.get(c.id).rev, color: undefined, ci: catIdx(c.id) }))
             .sort((a, b) => b.value - a.value)
-            .map((it) => ({ ...it, color: THEME_DATA[it.ci] })),
+            .map((it) => ({ ...it, color: hx.theme.data[it.ci] })),
         };
       },
     },
@@ -337,7 +337,7 @@ const sales = {
       subtitle: T('Tržby podle zdroje objednávky', 'Revenue by order source'),
       at: [0, 7, 4, 4],
       mh: 250,
-      data(q) {
+      data(q, hx) {
         const g = group(R(q, 'sales'), 'source', ['rev']);
         if (!g.size) return noData;
         return {
@@ -345,7 +345,7 @@ const sales = {
           valueLabel: T('Tržby', 'Revenue'),
           format: czk,
           items: SOURCES.filter((s) => g.has(s.id))
-            .map((s) => ({ key: s.id, label: srcName(s.id), value: g.get(s.id).rev, color: THEME_DATA[srcIdx(s.id)] }))
+            .map((s) => ({ key: s.id, label: srcName(s.id), value: g.get(s.id).rev, color: hx.theme.data[srcIdx(s.id)] }))
             .sort((a, b) => b.value - a.value),
         };
       },
@@ -357,11 +357,11 @@ const sales = {
       subtitle: T('Podíl na tržbách', 'Share of revenue'),
       at: [4, 7, 3, 4],
       mh: 250,
-      data(q) {
+      data(q, hx) {
         const g = group(R(q, 'sales'), 'country', ['rev']);
         if (!g.size) return noData;
         const total = sum(R(q, 'sales'), 'rev');
-        const items = COUNTRIES.filter((c) => g.has(c.id)).map((c) => ({ key: c.id, label: ctryName(c.id), value: g.get(c.id).rev, color: THEME_DATA[c.id === 'CZ' ? 0 : 2] }));
+        const items = COUNTRIES.filter((c) => g.has(c.id)).map((c) => ({ key: c.id, label: ctryName(c.id), value: g.get(c.id).rev, color: hx.theme.data[c.id === 'CZ' ? 0 : 2] }));
         return { field: 'country', items, valueLabel: T('Tržby', 'Revenue'), format: czk, center: { value: czk(total), label: T('tržby', 'revenue') } };
       },
     },
@@ -862,6 +862,7 @@ function kvRow(host, label, value, tn, strong, hint) {
 let THEME_DATA = [];
 
 function renderAssistant(host, ctx) {
+  THEME_DATA = ctx.theme.data; // barvy aktuálního režimu (světlý / tmavý)
   const { engine, store } = ctx;
   const q = () => engine.query('__agent');
   host.classList.add('kv-pane');
@@ -1195,62 +1196,64 @@ const DATA_COLORS = ['#6a2cff', '#e5307e', '#0096b8', '#c97b00', '#7a3fd0', '#2f
 THEME_DATA = DATA_COLORS;
 
 const CSS = `
+.pv[data-report="kavelo"] { --kv-mute: color-mix(in srgb, var(--t-primary) 30%, var(--pv-ink-2)); --kv-chip-ink: color-mix(in srgb, var(--t-primary) 72%, var(--pv-ink)); }
+.pv.is-dark[data-report="kavelo"] .kv-code { box-shadow: 0 0 0 1px var(--pv-line); }
 .pv[data-report="kavelo"] .kv-pane { height: 100%; min-height: 0; }
 .pv[data-report="kavelo"] .kv-scroll { flex: 1; min-height: 0; overflow: auto; padding: 10px 12px 14px; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
-.pv[data-report="kavelo"] .kv-sim { margin: 0 0 8px; padding: 8px 10px; border-radius: 8px; background: #f1ebff; border: 1px solid #d8c9ff; font-size: 12.5px; line-height: 1.4; color: #2a1860; }
-.pv[data-report="kavelo"] .kv-h { margin: 12px 0 6px; font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: #5b4a86; }
+.pv[data-report="kavelo"] .kv-sim { margin: 0 0 8px; padding: 8px 10px; border-radius: 8px; background: var(--pv-tint); border: 1px solid var(--pv-tint-line); font-size: 12.5px; line-height: 1.4; color: var(--kv-chip-ink); }
+.pv[data-report="kavelo"] .kv-h { margin: 12px 0 6px; font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--kv-mute); }
 .pv[data-report="kavelo"] .kv-roles { display: flex; flex-direction: column; gap: 6px; }
-.pv[data-report="kavelo"] .kv-role { min-height: 40px; padding: 8px 12px; text-align: left; border: 1px solid var(--pv-line, #d6d6d6); border-radius: 8px; background: #fff; color: inherit; font: inherit; font-size: 13.5px; cursor: pointer; touch-action: manipulation; }
-.pv[data-report="kavelo"] .kv-role.is-on { border-color: #6a2cff; background: #6a2cff; color: #fff; font-weight: 600; }
-.pv[data-report="kavelo"] .kv-rolenote { margin: 6px 0 0; font-size: 12px; line-height: 1.4; color: #55506a; }
+.pv[data-report="kavelo"] .kv-role { min-height: 40px; padding: 8px 12px; text-align: left; border: 1px solid var(--pv-line, #d6d6d6); border-radius: 8px; background: var(--pv-surface); color: inherit; font: inherit; font-size: 13.5px; cursor: pointer; touch-action: manipulation; }
+.pv[data-report="kavelo"] .kv-role.is-on { border-color: var(--t-primary); background: var(--t-primary); color: var(--t-on-primary); font-weight: 600; }
+.pv[data-report="kavelo"] .kv-rolenote { margin: 6px 0 0; font-size: 12px; line-height: 1.4; color: var(--pv-ink-2); }
 .pv[data-report="kavelo"] .kv-chips { display: flex; flex-wrap: wrap; gap: 6px; }
-.pv[data-report="kavelo"] .kv-chip { min-height: 38px; padding: 6px 12px; border: 1px solid #c9b8ff; border-radius: 19px; background: #fff; color: #3b1fa0; font: inherit; font-size: 13px; text-align: left; cursor: pointer; touch-action: manipulation; }
-.pv[data-report="kavelo"] .kv-chip:hover { background: #f1ebff; }
+.pv[data-report="kavelo"] .kv-chip { min-height: 38px; padding: 6px 12px; border: 1px solid var(--pv-tint-line); border-radius: 19px; background: var(--pv-surface); color: var(--kv-chip-ink); font: inherit; font-size: 13px; text-align: left; cursor: pointer; touch-action: manipulation; }
+.pv[data-report="kavelo"] .kv-chip:hover { background: var(--pv-tint); }
 .pv[data-report="kavelo"] .kv-answer { margin-top: 12px; }
-.pv[data-report="kavelo"] .kv-hint { margin: 0; font-size: 13px; color: #55506a; }
-.pv[data-report="kavelo"] .kv-q { margin-left: auto; width: fit-content; max-width: 92%; padding: 7px 11px; border-radius: 14px 14px 3px 14px; background: #6a2cff; color: #fff; font-size: 13px; }
-.pv[data-report="kavelo"] .kv-a { margin: 8px 0; padding: 10px 12px; border-radius: 3px 14px 14px 14px; background: #fff; border: 1px solid var(--pv-line, #d6d6d6); font-size: 13.5px; line-height: 1.5; }
-.pv[data-report="kavelo"] .kv-a.is-refused { border-color: #c97b00; background: #fff8ec; }
-.pv[data-report="kavelo"] .kv-step { margin: 6px 0; border: 1px solid var(--pv-line, #d6d6d6); border-radius: 8px; background: #fff; }
+.pv[data-report="kavelo"] .kv-hint { margin: 0; font-size: 13px; color: var(--pv-ink-2); }
+.pv[data-report="kavelo"] .kv-q { margin-left: auto; width: fit-content; max-width: 92%; padding: 7px 11px; border-radius: 14px 14px 3px 14px; background: var(--t-primary); color: var(--t-on-primary); font-size: 13px; }
+.pv[data-report="kavelo"] .kv-a { margin: 8px 0; padding: 10px 12px; border-radius: 3px 14px 14px 14px; background: var(--pv-surface); border: 1px solid var(--pv-line, #d6d6d6); font-size: 13.5px; line-height: 1.5; }
+.pv[data-report="kavelo"] .kv-a.is-refused { border-color: #c97b00; background: var(--pv-warn-bg); }
+.pv[data-report="kavelo"] .kv-step { margin: 6px 0; border: 1px solid var(--pv-line, #d6d6d6); border-radius: 8px; background: var(--pv-surface); }
 .pv[data-report="kavelo"] .kv-step > summary { display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 6px 10px; font-size: 13px; font-weight: 600; cursor: pointer; list-style: none; }
 .pv[data-report="kavelo"] .kv-step > summary::-webkit-details-marker { display: none; }
-.pv[data-report="kavelo"] .kv-n { flex: none; display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: #6a2cff; color: #fff; font-size: 12px; }
+.pv[data-report="kavelo"] .kv-n { flex: none; display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--t-primary); color: var(--t-on-primary); font-size: 12px; }
 .pv[data-report="kavelo"] .kv-step-b { padding: 2px 10px 10px; font-size: 12.5px; line-height: 1.45; }
 .pv[data-report="kavelo"] .kv-step-b p { margin: 4px 0; }
 .pv[data-report="kavelo"] .kv-intent { font-weight: 600; }
 .pv[data-report="kavelo"] .kv-map { margin: 4px 0 0; padding-left: 16px; }
 .pv[data-report="kavelo"] .kv-map li { margin: 3px 0; }
-.pv[data-report="kavelo"] .kv-map li.is-warn { color: #9a5b00; }
-.pv[data-report="kavelo"] .kv-map em { color: #6b6785; font-style: normal; }
-.pv[data-report="kavelo"] code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 11.5px; background: #f1ebff; padding: 1px 4px; border-radius: 4px; overflow-wrap: anywhere; }
+.pv[data-report="kavelo"] .kv-map li.is-warn { color: var(--pv-warn-ink); }
+.pv[data-report="kavelo"] .kv-map em { color: var(--pv-ink-3); font-style: normal; }
+.pv[data-report="kavelo"] code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 11.5px; background: var(--pv-tint); padding: 1px 4px; border-radius: 4px; overflow-wrap: anywhere; }
 .pv[data-report="kavelo"] .kv-code { margin: 0; padding: 8px 10px; overflow: auto; border-radius: 6px; background: #1d1536; color: #efe9ff; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 11.5px; line-height: 1.5; white-space: pre; -webkit-overflow-scrolling: touch; }
-.pv[data-report="kavelo"] .kv-small { font-size: 12px; color: #55506a; }
+.pv[data-report="kavelo"] .kv-small { font-size: 12px; color: var(--pv-ink-2); }
 .pv[data-report="kavelo"] .kv-bar { display: grid; grid-template-columns: 64px 1fr 58px 40px; align-items: center; gap: 6px; min-height: 22px; font-size: 12px; }
-.pv[data-report="kavelo"] .kv-bar-t { display: block; height: 10px; border-radius: 5px; background: #eee8fb; overflow: hidden; }
-.pv[data-report="kavelo"] .kv-bar-t i { display: block; height: 100%; background: #6a2cff; border-radius: 5px; }
+.pv[data-report="kavelo"] .kv-bar-t { display: block; height: 10px; border-radius: 5px; background: var(--pv-tint-2); overflow: hidden; }
+.pv[data-report="kavelo"] .kv-bar-t i { display: block; height: 100%; background: var(--t-primary); border-radius: 5px; }
 .pv[data-report="kavelo"] .kv-bar-v, .pv[data-report="kavelo"] .kv-bar-x { text-align: right; font-variant-numeric: tabular-nums; }
-.pv[data-report="kavelo"] .kv-bar-x { color: #55506a; }
-.pv[data-report="kavelo"] .kv-row { display: flex; justify-content: space-between; gap: 10px; padding: 3px 0; border-bottom: 1px solid #f0ecf8; font-variant-numeric: tabular-nums; }
+.pv[data-report="kavelo"] .kv-bar-x { color: var(--pv-ink-2); }
+.pv[data-report="kavelo"] .kv-row { display: flex; justify-content: space-between; gap: 10px; padding: 3px 0; border-bottom: 1px solid var(--pv-line-2); font-variant-numeric: tabular-nums; }
 .pv[data-report="kavelo"] .kv-row.is-strong { font-weight: 700; }
-.pv[data-report="kavelo"] .kv-row b.is-good { color: #107c41; }
-.pv[data-report="kavelo"] .kv-row b.is-bad { color: #c4314b; }
+.pv[data-report="kavelo"] .kv-row b.is-good { color: var(--pv-good-ink); }
+.pv[data-report="kavelo"] .kv-row b.is-bad { color: var(--pv-bad-ink); }
 .pv[data-report="kavelo"] .kv-sep { height: 8px; }
-.pv[data-report="kavelo"] .kv-sub { margin: 8px 0 2px; font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: #5b4a86; }
-.pv[data-report="kavelo"] .kv-cmp { display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 6px; padding: 3px 0; border-bottom: 1px solid #f0ecf8; text-align: right; font-variant-numeric: tabular-nums; }
-.pv[data-report="kavelo"] .kv-cmp span:first-child { text-align: left; color: #55506a; }
-.pv[data-report="kavelo"] .kv-cmp .is-off { color: #8a8599; font-size: 11px; }
-.pv[data-report="kavelo"] .kv-note { color: #55506a; }
-.pv[data-report="kavelo"] .kv-ver { display: flex; flex-direction: column; gap: 2px; padding: 8px 10px; border-radius: 8px; background: #f5f4f8; }
-.pv[data-report="kavelo"] .kv-ver.is-ok { background: #e6f4ec; color: #0b5a2e; }
-.pv[data-report="kavelo"] .kv-ver.is-warn { background: #fff3dd; color: #7a4a00; }
+.pv[data-report="kavelo"] .kv-sub { margin: 8px 0 2px; font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--kv-mute); }
+.pv[data-report="kavelo"] .kv-cmp { display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 6px; padding: 3px 0; border-bottom: 1px solid var(--pv-line-2); text-align: right; font-variant-numeric: tabular-nums; }
+.pv[data-report="kavelo"] .kv-cmp span:first-child { text-align: left; color: var(--pv-ink-2); }
+.pv[data-report="kavelo"] .kv-cmp .is-off { color: var(--pv-ink-3); font-size: 11px; }
+.pv[data-report="kavelo"] .kv-note { color: var(--pv-ink-2); }
+.pv[data-report="kavelo"] .kv-ver { display: flex; flex-direction: column; gap: 2px; padding: 8px 10px; border-radius: 8px; background: var(--pv-sunken); }
+.pv[data-report="kavelo"] .kv-ver.is-ok { background: var(--pv-good-bg); color: var(--pv-good-ink); }
+.pv[data-report="kavelo"] .kv-ver.is-warn { background: var(--pv-warn-bg); color: var(--pv-warn-ink); }
 .pv[data-report="kavelo"] .kv-instr { margin-top: 14px; border-top: 1px solid var(--pv-line, #d6d6d6); padding-top: 8px; font-size: 12.5px; }
 .pv[data-report="kavelo"] .kv-instr summary { min-height: 40px; display: flex; align-items: center; font-weight: 600; cursor: pointer; }
 .pv[data-report="kavelo"] .kv-instr ol { margin: 4px 0 0; padding-left: 18px; line-height: 1.45; }
 .pv[data-report="kavelo"] .kv-instr li { margin: 4px 0; }
-.pv[data-report="kavelo"] .kv-ask { flex: none; display: flex; gap: 6px; padding: 8px 10px calc(8px + env(safe-area-inset-bottom, 0px)); border-top: 1px solid var(--pv-line, #d6d6d6); background: #fafafa; }
-.pv[data-report="kavelo"] .kv-input { flex: 1; min-width: 0; min-height: 42px; padding: 8px 10px; border: 1px solid #b9a7f0; border-radius: 8px; font: inherit; font-size: 16px; background: #fff; }
-.pv[data-report="kavelo"] .kv-send { flex: none; min-height: 42px; padding: 0 14px; border: 0; border-radius: 8px; background: #6a2cff; color: #fff; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; touch-action: manipulation; }
-.pv[data-report="kavelo"] .kv-role:focus-visible, .pv[data-report="kavelo"] .kv-chip:focus-visible, .pv[data-report="kavelo"] .kv-send:focus-visible, .pv[data-report="kavelo"] .kv-input:focus-visible, .pv[data-report="kavelo"] .kv-step > summary:focus-visible { outline: 2px solid #6a2cff; outline-offset: 2px; }
+.pv[data-report="kavelo"] .kv-ask { flex: none; display: flex; gap: 6px; padding: 8px 10px calc(8px + env(safe-area-inset-bottom, 0px)); border-top: 1px solid var(--pv-line, #d6d6d6); background: var(--pv-surface-2); }
+.pv[data-report="kavelo"] .kv-input { flex: 1; min-width: 0; min-height: 42px; padding: 8px 10px; border: 1px solid var(--pv-tint-line); border-radius: 8px; font: inherit; font-size: 16px; background: var(--pv-surface); }
+.pv[data-report="kavelo"] .kv-send { flex: none; min-height: 42px; padding: 0 14px; border: 0; border-radius: 8px; background: var(--t-primary); color: var(--t-on-primary); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; touch-action: manipulation; }
+.pv[data-report="kavelo"] .kv-role:focus-visible, .pv[data-report="kavelo"] .kv-chip:focus-visible, .pv[data-report="kavelo"] .kv-send:focus-visible, .pv[data-report="kavelo"] .kv-input:focus-visible, .pv[data-report="kavelo"] .kv-step > summary:focus-visible { outline: 2px solid var(--t-primary); outline-offset: 2px; }
 `;
 
 export default {
@@ -1269,6 +1272,8 @@ export default {
     bad: '#c4314b',
     py: '#a39db3',
     plan: '#3b3a39',
+    // tmavý režim: vlastní kroky ověřené validátorem palet proti tmavé ploše (CVD ΔE ≥ 8, kontrast ≥ 3 : 1)
+    dark: { data: ['#826dff', '#ea3682', '#0898ba', '#cc7e08', '#9a63f6', '#419e69'] },
   },
   fields: {
     year: { label: T('Rok', 'Year'), values: [2025, 2026] },

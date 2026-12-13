@@ -11,7 +11,7 @@
 // }
 
 import { el } from '../util.js';
-import { L, mix } from './core.js';
+import { L, mix, bestInk } from './core.js';
 
 const ICON = { up: '▲', down: '▼', flat: '▬' };
 
@@ -60,14 +60,14 @@ export function matrix(host, o, ctx) {
       const color = v < 0 ? ctx.theme.bad : c.barColor || ctx.theme.primary;
       td.classList.add('has-bar');
       td.style.setProperty('--bar', `${w.toFixed(1)}%`);
-      td.style.setProperty('--bar-c', mix('#ffffff', color, 0.32));
+      td.style.setProperty('--bar-c', mix(ctx.theme.ui.surface, color, 0.32));
     }
     if (c.heat && Number.isFinite(v)) {
       const r = ranges[c.key];
       const k = r.max - r.min ? (v - r.min) / (r.max - r.min) : 0;
-      const bg = mix('#ffffff', c.heatColor || ctx.theme.primary, 0.08 + 0.72 * Math.max(0, Math.min(1, k)));
+      const bg = mix(ctx.theme.ui.surface, c.heatColor || ctx.theme.primary, 0.08 + 0.72 * Math.max(0, Math.min(1, k)));
       td.style.background = bg;
-      if (k > 0.62) td.classList.add('is-on-dark');
+      td.style.color = bestInk(bg, '#252423', ctx.theme.mode === 'dark' ? '#ebe9e6' : '#ffffff');
     }
     return td;
   };

@@ -135,8 +135,24 @@ theme: {
   good: '#107c41', bad: '#c4314b',   // jen pro dobré/špatné (plnění, odchylky), nikdy jako „řada 4“
   py: '#9aa5a0',           // loňský rok (šedá)
   plan: '#3b3a39',         // plán (tmavá přerušovaná čára)
+  dark: { data: [ … ] },   // volitelně: vlastní kroky pro tmavý režim (cokoli z klíčů výše)
 }
 ```
+
+### Světlý a tmavý režim
+
+Report se řídí vzhledem webu (`html[data-theme]`); přepínač slunce/měsíc v liště reportu přepne celý web
+(událost `themerequest`, web odpoví `themechange` a report se překreslí). Vizuály dostávají v `h.theme` / `ctx.theme`
+vždy barvy **aktuálního** režimu – nikdy si je neukládejte do proměnné modulu.
+
+- `theme.mode` je `'light'` nebo `'dark'`; `theme.ui` nese neutrální barvy pro vlastní SVG:
+  `ink`, `ink2`, `ink3`, `label`, `grid`, `zero`, `ref`, `track`, `empty`, `muted`, `surface`.
+- Tmavé kroky se odvozují v OKLCH (stejný odstín, světlost do pásma s kontrastem ≥ 3 : 1 vůči ploše).
+  Kategoriální paletu ale zadejte ručně v `theme.dark.data` a ověřte ji proti tmavé ploše:
+  `validate_palette.js "#…,#…" --mode dark --surface <plocha>` (plochu vrací `tint(primary, 0.255, 0.008)` z `core.js`).
+- V CSS reportu (`css`) používejte proměnné místo barev: `--pv-ink*`, `--pv-surface`, `--pv-surface-2`, `--pv-line`,
+  `--pv-tint`, `--pv-tint-2`, `--pv-tint-line`, `--pv-good-ink/-bg`, `--pv-bad-ink/-bg`, `--pv-warn-ink/-bg`,
+  `--t-primary` a text na ní `--t-on-primary`. Tmavé hodnoty nastavuje `.pv.is-dark` v `pbi.css`.
 
 Pravidla:
 

@@ -325,7 +325,7 @@ function paretoChart(host, ctx, d) {
   if (W < 120 || H < 120) return;
   const svg = svgEl('svg', { width: W, height: H, viewBox: `0 0 ${W} ${H}`, class: 'pc-svg', role: 'img', 'aria-label': L(T('Pareto příčin nesplněných dodávek', 'Pareto of failure reasons')) });
   host.append(svg);
-  const ink = '#2d3436';
+  const ink = ctx.theme.mode === 'dark' ? ctx.theme.ui.ink : '#2d3436';
   const color = ctx.theme.primary;
   // legenda
   let lx = 4;
@@ -345,7 +345,7 @@ function paretoChart(host, ctx, d) {
     svgEl('line', { x1: x - 1, x2: x + 12, y1: y, y2: y, stroke: ink, 'stroke-width': 2 }, svg);
     svgEl('circle', { cx: x + 5.5, cy: y, r: 3, fill: ink }, svg);
   }, L(T('Kumulativně', 'Cumulative')));
-  legend((x, y) => svgEl('line', { x1: x - 1, x2: x + 12, y1: y, y2: y, stroke: '#8a8886', 'stroke-width': 1.5, 'stroke-dasharray': '3 2' }, svg), pct(0.8, 0));
+  legend((x, y) => svgEl('line', { x1: x - 1, x2: x + 12, y1: y, y2: y, stroke: ctx.theme.ui.ref, 'stroke-width': 1.5, 'stroke-dasharray': '3 2' }, svg), pct(0.8, 0));
   const top = ly + 34;
   const left = Math.ceil(textWidth(pct(1, 0), 11)) + 12;
   const right = 6;
@@ -357,7 +357,7 @@ function paretoChart(host, ctx, d) {
   if (ph < 40) return;
   const yAt = (v) => top + ph - v * ph;
   for (const t of [0, 0.25, 0.5, 0.75, 1]) {
-    svgEl('line', { x1: left, x2: W - right, y1: yAt(t), y2: yAt(t), stroke: '#e8e8e8', 'shape-rendering': 'crispEdges' }, svg);
+    svgEl('line', { x1: left, x2: W - right, y1: yAt(t), y2: yAt(t), stroke: ctx.theme.ui.grid, 'shape-rendering': 'crispEdges' }, svg);
     txt(svg, left - 7, yAt(t) + 4, pct(t, 0), { 'text-anchor': 'end', class: 'pc-tick' });
   }
   const bw = Math.min(step * 0.62, 64);
@@ -369,9 +369,9 @@ function paretoChart(host, ctx, d) {
     svgEl('path', { d: `M${cxAt(i) - bw / 2},${top + ph}V${y + r}q0,${-r} ${r},${-r}H${cxAt(i) + bw / 2 - r}q${r},0 ${r},${r}V${top + ph}Z`, fill: color, opacity: dim(it) ? 0.3 : 1 }, svg);
     lines[i].forEach((line, k) => txt(svg, cxAt(i), top + ph + 15 + 13 * k, line, { 'text-anchor': 'middle', class: `pc-tick${d.sel && d.sel.has(it.key) ? ' is-strong' : ''}` }));
   });
-  svgEl('line', { x1: left, x2: W - right, y1: yAt(0.8), y2: yAt(0.8), stroke: '#8a8886', 'stroke-width': 1.5, 'stroke-dasharray': '4 3' }, svg);
+  svgEl('line', { x1: left, x2: W - right, y1: yAt(0.8), y2: yAt(0.8), stroke: ctx.theme.ui.ref, 'stroke-width': 1.5, 'stroke-dasharray': '4 3' }, svg);
   svgEl('path', { d: d.items.map((it, i) => `${i ? 'L' : 'M'}${cxAt(i).toFixed(1)},${yAt(it.cum).toFixed(1)}`).join(''), fill: 'none', stroke: ink, 'stroke-width': 2, 'stroke-linejoin': 'round' }, svg);
-  d.items.forEach((it, i) => svgEl('circle', { cx: cxAt(i), cy: yAt(it.cum), r: 3.5, fill: ink, stroke: '#fff', 'stroke-width': 1.5 }, svg));
+  d.items.forEach((it, i) => svgEl('circle', { cx: cxAt(i), cy: yAt(it.cum), r: 3.5, fill: ink, stroke: ctx.theme.ui.surface, 'stroke-width': 1.5 }, svg));
   d.items.forEach((it, i) => txt(svg, cxAt(i), yAt(it.share) - 6, pct(it.share, 0), { 'text-anchor': 'middle', class: 'pc-dlabel pc-halo', opacity: dim(it) ? 0.5 : 1 }));
   d.items.forEach((it, i) => {
     const hit = svgEl('rect', { x: left + step * i, y: top, width: step, height: ph + bottom, fill: 'transparent' }, svg);
@@ -420,9 +420,13 @@ function heatChart(host, ctx, o) {
   for (const r of o.rows) for (const c of o.cols) if (ok(o.value(r.key, c.key))) vals.push(o.value(r.key, c.key));
   const hi = Math.max(0.01, ...vals);
   const primary = ctx.theme.primary;
+  // postupná škála: ve světlém režimu od světlé k tmavé, v tmavém od plochy ke světlé
+  const dark = ctx.theme.mode === 'dark';
+  const rampLo = dark ? mix(ctx.theme.ui.surface, primary, 0.16) : '#fff4ec';
+  const rampHi = dark ? '#ffd9bd' : '#7a2e08';
   const ramp = (v) => {
     const t = Math.max(0, Math.min(1, v / hi));
-    return t < 0.55 ? mix('#fff4ec', primary, t / 0.55) : mix(primary, '#7a2e08', (t - 0.55) / 0.45);
+    return t < 0.55 ? mix(rampLo, primary, t / 0.55) : mix(primary, rampHi, (t - 0.55) / 0.45);
   };
   const colOn = o.cols.map((c) => o.colSel(c.key));
   const colActive = colOn.some((x) => x !== null);
@@ -430,7 +434,7 @@ function heatChart(host, ctx, o) {
     for (const g of o.groups) {
       const x0 = labelW + cw * g.from;
       txt(svg, x0 + 3, 12, g.label, { class: 'pc-tick is-strong' });
-      if (g.from > 0) svgEl('line', { x1: x0, x2: x0, y1: 2, y2: headH + rh * nr, stroke: '#8a8886', 'stroke-width': 1 }, svg);
+      if (g.from > 0) svgEl('line', { x1: x0, x2: x0, y1: 2, y2: headH + rh * nr, stroke: ctx.theme.ui.ref, 'stroke-width': 1 }, svg);
     }
   }
   o.cols.forEach((c, j) => {
@@ -448,7 +452,7 @@ function heatChart(host, ctx, o) {
     o.cols.forEach((c, j) => {
       const v = o.value(r.key, c.key);
       const x = labelW + cw * j;
-      const fill = ok(v) ? ramp(v) : '#f3f2f1';
+      const fill = ok(v) ? ramp(v) : ctx.theme.ui.empty;
       const faded = rowDim || (colActive && !colOn[j]);
       svgEl('rect', { x: x + 1, y: y + 1, width: cw - 2, height: rh - 2, rx: 2, fill, opacity: faded ? 0.3 : 1 }, svg);
       if (!ok(v)) return;
@@ -1314,21 +1318,21 @@ ${S} .pv-visual[data-vid="lb-year"] .ps{gap:2px}
 ${S} .pv-visual[data-vid="lb-year"] .ps-head{min-height:18px}
 ${S} [data-vid="lb-year"] .ql-list,${S} [data-vid="lb-month"] .ql-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:start}
 ${S} [data-vid="lb-month"] .ql-list{grid-template-columns:repeat(4,minmax(0,1fr))}
-${S} [data-vid="lb-year"] .ql-item,${S} [data-vid="lb-month"] .ql-item{justify-content:center;padding:0 2px;box-shadow:inset -1px 0 0 #ececec}
+${S} [data-vid="lb-year"] .ql-item,${S} [data-vid="lb-month"] .ql-item{justify-content:center;padding:0 2px;box-shadow:inset -1px 0 0 var(--pv-line-2)}
 ${S} [data-vid="lb-year"] .ql-check,${S} [data-vid="lb-month"] .ql-check{display:none}
 ${S} .kg-scroll{width:100%;height:100%;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain}
 ${S} .kg-hit{cursor:pointer}
-${S} .kg-legend{display:grid;gap:7px;margin:6px 0 14px;padding:0;list-style:none;font-size:13px;color:#3b3a39}
+${S} .kg-legend{display:grid;gap:7px;margin:6px 0 14px;padding:0;list-style:none;font-size:13px;color:var(--pv-ink-soft)}
 ${S} .kg-legend li{display:grid;grid-template-columns:minmax(120px,170px) 1fr;gap:10px;align-items:center}
-${S} .kg-st{display:inline-block;padding:4px 9px;border:1px solid #d9d9d9;border-radius:3px;background:#fff;color:#252423;font-size:12.5px;white-space:nowrap}
+${S} .kg-st{display:inline-block;padding:4px 9px;border:1px solid var(--pv-field-line);border-radius:3px;background:var(--ql-possible);color:var(--pv-ink);font-size:12.5px;white-space:nowrap}
 ${S} .kg-legend .kg-st{justify-self:start}
 ${S} .kg-st.is-selected{border-color:#009845;background:#009845;color:#fff}
-${S} .kg-st.is-alternative{border-color:#e4e4e4;background:#e4e4e4}
-${S} .kg-st.is-excluded{border-color:#a9a9a9;background:#a9a9a9;color:#fff}
-${S} .kg-st.is-selexcl{border-color:#9a9a9a;background:repeating-linear-gradient(135deg,#a9a9a9 0 6px,#9a9a9a 6px 12px);color:#fff}
-${S} .kg-now{margin:12px 0 6px;font-size:12.5px;font-weight:600;color:#605e5c}
+${S} .kg-st.is-alternative{border-color:var(--ql-alt);background:var(--ql-alt)}
+${S} .kg-st.is-excluded{border-color:var(--ql-excl);background:var(--ql-excl);color:var(--ql-excl-ink)}
+${S} .kg-st.is-selexcl{border-color:var(--ql-excl-2);background:repeating-linear-gradient(135deg,var(--ql-excl) 0 6px,var(--ql-excl-2) 6px 12px);color:var(--ql-excl-ink)}
+${S} .kg-now{margin:12px 0 6px;font-size:12.5px;font-weight:600;color:var(--pv-ink-2)}
 ${S} .kg-states{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin:0 0 10px}
-${S} .kg-f{min-width:76px;font-size:12px;font-weight:600;color:#605e5c}
+${S} .kg-f{min-width:76px;font-size:12px;font-weight:600;color:var(--pv-ink-2)}
 `;
 
 export default {
@@ -1348,6 +1352,8 @@ export default {
     bad: '#c4314b',
     py: '#9aa3a7',
     plan: '#2d3436',
+    // tmavý režim: vlastní kroky ověřené validátorem palet proti tmavé ploše (CVD ΔE ≥ 8, kontrast ≥ 3 : 1)
+    dark: { data: ['#ea621d', '#348ce4', '#b38c0b', '#05a7a7', '#9d6ae1', '#de4c80'] },
   },
   fields: {
     year: { label: T('Rok', 'Year'), values: YEARS },
