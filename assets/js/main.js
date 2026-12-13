@@ -3,6 +3,8 @@
 import { qs, qsa, clamp, initReveal } from './util.js';
 import { setLang, getLang, ui } from './i18n.js';
 import { initRidges } from './ridges.js';
+import { initFlow } from './flow.js';
+import { initProfile } from './profile.js';
 import { initDashboard } from './dashboard.js';
 import { initGallery } from './gallery.js';
 import { initMotion } from './motion.js';
@@ -107,7 +109,7 @@ function initNav() {
 
   // zvýraznění aktivní sekce v menu
   const links = qsa('.nav-links a');
-  const sections = ['top', 'reporty', 'ai', 'pristup', 'toolbox', 'kontakt'].map((id) => document.getElementById(id)).filter(Boolean);
+  const sections = ['top', 'reporty', 'ai', 'pristup', 'toolbox', 'poznamky', 'kontakt'].map((id) => document.getElementById(id)).filter(Boolean);
   if ('IntersectionObserver' in window) {
     const io = new IntersectionObserver((entries) => {
       for (const entry of entries) {
@@ -184,8 +186,10 @@ safe('nav', initNav);
 safe('motion', initMotion);
 safe('reveal', initReveal);
 safe('spotlight', initSpotlight);
+safe('profile', initProfile);
 safe('copy', initCopy);
 safe('ridges', () => initRidges(qs('#ridges')));
+safe('flow', () => initFlow(qs('#flow')));
 safe('dashboard', initDashboard);
 safe('gallery', initGallery);
 safe('year', () => {

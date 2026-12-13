@@ -6,8 +6,27 @@ import { L, ui, plural } from './i18n.js';
 import { coverSVG } from './covers.js';
 
 const HASH = '#r/';
-// Interaktivní ukázky v assets/js/demo/ (pole "demo" v data/reports.js). Jiné hodnoty se ignorují.
-const DEMOS = new Set(['sales', 'qlik', 'finance', 'platform', 'agent', 'aiready']);
+// Reporty na celou obrazovku v assets/js/pbi/reports/ (pole "viewer" v data/reports.js). Jiné hodnoty se ignorují.
+const VIEWERS = new Set(['velmora', 'kargova', 'wattena', 'tervina', 'kavelo', 'linkora']);
+const HEX = /^#[0-9a-f]{6}$/i;
+
+let cssPromise = null;
+/** Styly prohlížeče reportů se načtou až při prvním otevření (nebo najetí na kartu). */
+function viewerCss() {
+  if (!cssPromise) {
+    cssPromise = new Promise((resolve) => {
+      const link = document.createElement('link');
+      link.rel = 'stylesheet';
+      link.href = 'assets/css/pbi.css';
+      link.addEventListener('load', () => resolve(), { once: true });
+      link.addEventListener('error', () => resolve(), { once: true });
+      document.head.append(link);
+    });
+  }
+  return cssPromise;
+}
+
+const loadViewer = (name) => Promise.all([viewerCss(), import('./pbi/viewer.js'), import(`./pbi/reports/${name}.js`)]);
 
 function slug(text) {
   return String(text)
@@ -61,7 +80,9 @@ function normalize(list) {
         sample: Boolean(r.sample),
         cover: typeof r.cover === 'string' ? r.cover : '',
         metrics: Array.isArray(r.metrics) ? r.metrics.filter((m) => m && m.value) : [],
-        demo: DEMOS.has(r.demo) ? r.demo : '',
+        viewer: VIEWERS.has(r.viewer) ? r.viewer : '',
+        brand: Array.isArray(r.brand) ? r.brand.filter((c) => typeof c === 'string' && HEX.test(c)).slice(0, 3) : [],
+        company: r.company || '',
       };
     });
 }
@@ -69,7 +90,11 @@ function normalize(list) {
 function coverNode(report) {
   const holder = document.createElement('div');
   holder.innerHTML = coverSVG(report.id, report.cover);
-  return holder.firstElementChild;
+  const svg = holder.firstElementChild;
+  // náhled v barvách firmy z reportu (pole "brand" v data/reports.js);
+  // style.css z nich skládá --cyan/--violet/--gold a v tmavém režimu je zesvětlí
+  report.brand.forEach((color, i) => svg.style.setProperty(`--b${i + 1}`, color));
+  return svg;
 }
 
 function thumb(report, alt = '') {
@@ -102,36 +127,22 @@ export function initGallery() {
   let firstRender = true;
   let openId = null;
   let returnFocus = null;
-  let unmountDemo = null;
-  let demoToken = 0;
+  let unmountViewer = null;
+  let viewerToken = 0;
+  let viewer = null;
+  let openAnim = null;
 
-  function stopDemo() {
-    demoToken++;
-    if (unmountDemo) {
+  /** Odpojí běžící report (posluchače, observery) a zneplatní rozpracované načítání. */
+  function stopViewer() {
+    viewerToken++;
+    if (unmountViewer) {
       try {
-        unmountDemo();
+        unmountViewer();
       } catch (e) {
-        /* ukázka se už odpojila */
+        /* report se už odpojil */
       }
-      unmountDemo = null;
+      unmountViewer = null;
     }
-  }
-
-  function loadDemo(report, host) {
-    const token = ++demoToken;
-    const u = ui();
-    import(`./demo/${report.demo}.js`)
-      .then((mod) => {
-        if (token !== demoToken || !host.isConnected) return;
-        host.removeAttribute('aria-busy');
-        host.replaceChildren();
-        unmountDemo = mod.mount(host);
-      })
-      .catch(() => {
-        if (token !== demoToken) return;
-        host.removeAttribute('aria-busy');
-        host.replaceChildren(el('div', { class: 'state', role: 'alert' }, el('strong', {}, u.demoError), u.demoErrorHint));
-      });
   }
 
   /* ---------- statistiky a filtry ---------- */
@@ -179,11 +190,11 @@ export function initGallery() {
     const media = el('div', { class: 'rcard-media' }, thumb(report));
     const badges = el('div', { class: 'rcard-badges' });
     badges.append(report.category ? el('span', { class: 'tag' }, L(report.category)) : el('span'));
-    if (report.demo) badges.append(el('span', { class: 'tag tag-sample is-live' }, report.sample ? `${u.sample} · ${u.interactive}` : u.interactive));
+    if (report.viewer) badges.append(el('span', { class: 'tag tag-sample is-live' }, report.sample ? `${u.sample} · ${u.interactive}` : u.interactive));
     else if (report.sample) badges.append(el('span', { class: 'tag tag-sample' }, u.sample));
     media.append(badges);
 
-    const meta = [report.year, report.tools.slice(0, 3).join(' · ')].filter(Boolean).join('  /  ');
+    const meta = [report.company || report.year, report.tools.slice(0, 3).join(' · ')].filter(Boolean).join('  /  ');
     const body = el(
       'div',
       { class: 'rcard-body' },
@@ -193,9 +204,16 @@ export function initGallery() {
       featured && report.details.length
         ? el('ul', { class: 'rcard-points' }, ...report.details.slice(0, 3).map((d) => el('li', {}, L(d))))
         : null,
-      el('span', { class: 'rcard-cta' }, report.demo ? u.tryIt : u.details, icon('arrow-right'))
+      el('span', { class: 'rcard-cta' }, report.viewer ? u.tryIt : u.details, icon('arrow-right'))
     );
     a.append(media, body);
+    if (report.viewer) {
+      // načte prohlížeč dopředu, aby se report otevřel okamžitě
+      const warm = () => loadViewer(report.viewer).catch(() => {});
+      a.addEventListener('pointerenter', warm, { once: true });
+      a.addEventListener('focus', warm, { once: true });
+      a.addEventListener('touchstart', warm, { once: true, passive: true });
+    }
     a.addEventListener('click', (e) => {
       if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
       e.preventDefault();
@@ -233,11 +251,67 @@ export function initGallery() {
     }
   }
 
-  /* ---------- detail reportu ---------- */
+  /* ---------- report na celou obrazovku ---------- */
+  function buildViewer(report) {
+    const u = ui();
+    stopViewer();
+
+    dialog.classList.add('is-viewer');
+    const closeBtn = el('button', { type: 'button', class: 'icon-btn pv-loading-x', 'aria-label': u.close, title: u.close }, icon('close'));
+    closeBtn.addEventListener('click', close);
+    const host = el('div', { class: 'pv-host', 'aria-busy': 'true' }, el('div', { class: 'pv-loading' }, el('span', { class: 'rd-spinner', 'aria-hidden': 'true' }), el('p', { id: 'rdTitle' }, u.demoLoading), closeBtn));
+    dialog.replaceChildren(host);
+    const token = ++viewerToken;
+    loadViewer(report.viewer)
+      .then(([, mod, rep]) => {
+        if (token !== viewerToken || !host.isConnected) return;
+        host.removeAttribute('aria-busy');
+        viewer = mod.mountViewer(host, rep.default, { onClose: close });
+        unmountViewer = () => {
+          if (viewer) viewer.destroy();
+          viewer = null;
+        };
+      })
+      .catch((err) => {
+        if (token !== viewerToken) return;
+        console.error(err);
+        host.removeAttribute('aria-busy');
+        host.replaceChildren(el('div', { class: 'pv-loading' }, el('div', { class: 'state', role: 'alert' }, el('strong', {}, u.demoError), u.demoErrorHint), closeBtn));
+      });
+  }
+
+  const cardFor = (id) => grid.querySelector(`a.rcard[href="${CSS.escape(HASH + id)}"]`);
+
+  /** Výřez dialogu (clip-path) odpovídající kartě, nebo null, když karta není vidět. */
+  function cardClip(id) {
+    const card = cardFor(id);
+    if (!card) return null;
+    const r = card.getBoundingClientRect();
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    if (!r.width || r.bottom < 0 || r.top > vh) return null;
+    return `inset(${Math.max(0, r.top)}px ${Math.max(0, vw - r.right)}px ${Math.max(0, vh - r.bottom)}px ${Math.max(0, r.left)}px round 22px)`;
+  }
+
+  function animateViewerIn(id) {
+    if (reducedMotion() || typeof dialog.animate !== 'function') return;
+    const from = cardClip(id);
+    openAnim = dialog.animate(
+      [
+        { clipPath: from || 'inset(14% 12% 14% 12% round 22px)', opacity: from ? 1 : 0 },
+        { clipPath: 'inset(0px 0px 0px 0px round 0px)', opacity: 1 },
+      ],
+      { duration: from ? 560 : 380, easing: 'cubic-bezier(.2, .8, .2, 1)' }
+    );
+    openAnim.onfinish = () => {
+      openAnim = null;
+    };
+  }
+
   function buildDialog(report) {
     const u = ui();
-    stopDemo();
-    dialog.classList.toggle('has-app', Boolean(report.demo));
+    stopViewer();
+    dialog.classList.remove('is-viewer');
     const closeBtn = el('button', { type: 'button', class: 'icon-btn', 'aria-label': u.close, title: u.close }, icon('close'));
     closeBtn.addEventListener('click', close);
 
@@ -245,16 +319,12 @@ export function initGallery() {
       'div',
       { class: 'rd-tags' },
       report.category ? el('span', { class: 'tag' }, L(report.category)) : null,
-      report.sample ? el('span', { class: `tag tag-sample${report.demo ? ' is-live' : ''}` }, report.demo ? `${u.sample} · ${u.interactive}` : u.sample) : null,
+      report.sample ? el('span', { class: 'tag tag-sample' }, u.sample) : null,
       report.year ? el('span', { class: 'rd-year' }, String(report.year)) : null
     );
 
-    let media = el('div', { class: 'rd-media' });
-    if (report.demo) {
-      const appHost = el('div', { class: 'rd-app', 'aria-busy': 'true' }, el('div', { class: 'rd-app-loading' }, el('span', { class: 'rd-spinner', 'aria-hidden': 'true' }), u.demoLoading));
-      media = el('div', { class: 'rd-live' }, el('p', { class: 'rd-live-hint' }, el('span', { class: 'rd-live-dot', 'aria-hidden': 'true' }), u.demoHint), appHost);
-      loadDemo(report, appHost);
-    } else if (report.embed) {
+    const media = el('div', { class: 'rd-media' });
+    if (report.embed) {
       media.append(el('iframe', { src: report.embed, title: L(report.title), loading: 'lazy', allowfullscreen: true, referrerpolicy: 'strict-origin-when-cross-origin' }));
     } else {
       if (!report.image) media.classList.add('is-cover');
@@ -304,12 +374,14 @@ export function initGallery() {
     const report = reports.find((r) => r.id === id);
     if (!report) return;
     cancelClose(); // rychlé znovuotevření během zavírací animace
-    returnFocus = trigger || document.activeElement;
+    returnFocus = trigger || cardFor(id) || document.activeElement;
     openId = id;
-    buildDialog(report);
+    if (report.viewer) buildViewer(report);
+    else buildDialog(report);
     if (!dialog.open) {
       dialog.showModal();
       document.documentElement.classList.add('dialog-open');
+      if (report.viewer) animateViewerIn(id);
     }
     const scroller = qs('.rd-scroll', dialog);
     if (scroller) scroller.scrollTop = 0;
@@ -319,6 +391,7 @@ export function initGallery() {
   // Zavírání s animací: časovač je pojistka, kdyby animationend nepřišel.
   // Obojí se ruší, jinak by starý časovač zavřel nově otevřený dialog.
   let closeTimer = 0;
+  let closeAnim = null;
   function onCloseEnd(e) {
     if (e.target === dialog) finishClose();
   }
@@ -326,6 +399,11 @@ export function initGallery() {
     clearTimeout(closeTimer);
     dialog.removeEventListener('animationend', onCloseEnd);
     dialog.classList.remove('is-closing');
+    if (closeAnim) {
+      closeAnim.onfinish = null;
+      closeAnim.cancel();
+      closeAnim = null;
+    }
   }
   function finishClose() {
     cancelClose();
@@ -339,10 +417,37 @@ export function initGallery() {
       return;
     }
     dialog.classList.add('is-closing');
+    if (dialog.classList.contains('is-viewer') && typeof dialog.animate === 'function') {
+      // report se „vrátí“ do své karty
+      if (openAnim) {
+        openAnim.cancel();
+        openAnim = null;
+      }
+      const to = cardClip(openId);
+      closeAnim = dialog.animate(
+        [
+          { clipPath: 'inset(0px 0px 0px 0px round 0px)', opacity: 1 },
+          { clipPath: to || 'inset(14% 12% 14% 12% round 22px)', opacity: to ? 0.35 : 0 },
+        ],
+        { duration: to ? 440 : 300, easing: 'cubic-bezier(.4, 0, .2, 1)', fill: 'forwards' }
+      );
+      closeAnim.onfinish = finishClose;
+      closeTimer = setTimeout(finishClose, 700);
+      return;
+    }
     dialog.addEventListener('animationend', onCloseEnd);
     closeTimer = setTimeout(finishClose, 320);
   }
 
+  // Esc nejdřív zavře vrstvu uvnitř reportu (seznam, panel, režim fokusu). Řeší se už na keydown:
+  // zrušená událost keydown zabrání zavření dialogu (událost cancel prohlížeč někdy nedovolí zrušit).
+  dialog.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape' || !viewer || dialog.classList.contains('is-closing')) return;
+    if (viewer.handleEscape()) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
+  });
   dialog.addEventListener('cancel', (e) => {
     e.preventDefault();
     close();
@@ -357,14 +462,16 @@ export function initGallery() {
     const closedId = openId;
     document.documentElement.classList.remove('dialog-open');
     openId = null;
-    stopDemo();
-    dialog.classList.remove('has-app');
+    stopViewer();
+    dialog.classList.remove('is-viewer');
     dialog.replaceChildren();
     // adresu vrátí jen tehdy, když pořád ukazuje na zavřený report (jinak už vede na další)
     if (closedId && decodeURIComponent(location.hash) === HASH + closedId) {
       history.replaceState(null, '', `${location.pathname}${location.search}#reporty`);
     }
-    if (returnFocus && returnFocus.isConnected) returnFocus.focus({ preventScroll: true });
+    // karta se mohla mezitím překreslit (např. po změně jazyka) – pak se fokus vrátí na její novou verzi
+    const back = returnFocus && returnFocus.isConnected ? returnFocus : closedId ? cardFor(closedId) : null;
+    if (back) back.focus({ preventScroll: true });
   });
 
   function fromHash() {
@@ -388,8 +495,9 @@ export function initGallery() {
     renderFilters();
     renderGrid();
     if (openId) {
+      // report na celou obrazovku si jazyk přepne sám (a zachová filtry)
       const report = reports.find((r) => r.id === openId);
-      if (report) buildDialog(report);
+      if (report && !report.viewer) buildDialog(report);
     }
   });
 }

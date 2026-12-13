@@ -6,6 +6,7 @@
   <title>Tomáš Vinter — Data Analyst · Power BI, Qlik a datová architektura</title>
   <meta name="description" content="Portfolio datového analytika: interaktivní reporty v Power BI a Qliku, datové modely a sklady, Microsoft Fabric a Azure a AI v reportingu.">
   <meta name="author" content="Tomáš Vinter">
+  <link rel="canonical" href="https://trane-creator.github.io/">
   <meta name="theme-color" content="#f5f5fb" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#05060d" media="(prefers-color-scheme: dark)">
 
@@ -23,7 +24,6 @@
   <link rel="preload" href="assets/fonts/geist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/geist-latin-ext-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="assets/css/style.css">
-  <link rel="stylesheet" href="assets/css/demo.css">
 
   <script>
     /* Okamžité nastavení jazyka a vzhledu – zabrání probliknutí stránky. */
@@ -48,7 +48,19 @@
       }
     })();
   </script>
+  <script src="data/profile.js" defer></script>
   <script src="data/reports.js" defer></script>
+  <script type="application/ld+json" id="ldPerson">
+  {
+    "@context": "https://schema.org",
+    "@type": "Person",
+    "name": "Tomáš Vinter",
+    "url": "https://trane-creator.github.io/",
+    "jobTitle": "Data Analyst",
+    "knowsAbout": ["Power BI", "DAX", "Qlik Sense", "SQL", "Data modeling", "Data warehousing", "Microsoft Fabric", "Azure", "Data governance"],
+    "sameAs": ["https://github.com/trane-creator"]
+  }
+  </script>
   <script type="module" src="assets/js/main.js"></script>
 </head>
 <body>
@@ -97,6 +109,7 @@
         <a href="#ai">AI</a>
         <a href="#pristup"><span lang="cs">Přístup</span><span lang="en">Approach</span></a>
         <a href="#toolbox">Toolbox</a>
+        <a href="#poznamky"><span lang="cs">Poznámky</span><span lang="en">Notes</span></a>
         <a href="#kontakt"><span lang="cs">Kontakt</span><span lang="en">Contact</span></a>
       </nav>
 
@@ -120,7 +133,8 @@
       <a href="#ai"><span><span lang="cs">AI v reportingu</span><span lang="en">AI in reporting</span></span><small>02</small></a>
       <a href="#pristup"><span><span lang="cs">Přístup</span><span lang="en">Approach</span></span><small>03</small></a>
       <a href="#toolbox"><span>Toolbox</span><small>04</small></a>
-      <a href="#kontakt"><span><span lang="cs">Kontakt</span><span lang="en">Contact</span></span><small>05</small></a>
+      <a href="#poznamky"><span><span lang="cs">Poznámky architekta</span><span lang="en">Architect’s notes</span></span><small>05</small></a>
+      <a href="#kontakt"><span><span lang="cs">O mně a kontakt</span><span lang="en">About &amp; contact</span></span><small>06</small></a>
     </nav>
   </header>
 
@@ -251,19 +265,8 @@
       </div>
     </section>
 
-    <!-- Pás nástrojů -->
-    <div class="marquee" aria-hidden="true">
-      <div class="marquee-track">
-        <ul>
-          <li>Power BI</li><li>DAX</li><li>Qlik Sense</li><li>Set Analysis</li><li>Power Query (M)</li><li>SQL</li><li>Data Warehouse</li><li>Star Schema</li>
-          <li>Medallion</li><li>Microsoft Fabric</li><li>OneLake</li><li>Azure Data Factory</li><li>Azure SQL</li><li>Copilot</li><li>Data Agents</li><li>Data Governance</li><li>SharePoint</li>
-        </ul>
-        <ul>
-          <li>Power BI</li><li>DAX</li><li>Qlik Sense</li><li>Set Analysis</li><li>Power Query (M)</li><li>SQL</li><li>Data Warehouse</li><li>Star Schema</li>
-          <li>Medallion</li><li>Microsoft Fabric</li><li>OneLake</li><li>Azure Data Factory</li><li>Azure SQL</li><li>Copilot</li><li>Data Agents</li><li>Data Governance</li><li>SharePoint</li>
-        </ul>
-      </div>
-    </div>
+    <!-- Přechod z úvodu do reportů: plynoucí vlny v barvách Aurory (assets/js/flow.js) -->
+    <div class="flow" id="flow" aria-hidden="true"></div>
 
     <!-- ============ 01 REPORTY ============ -->
     <section class="section" id="reporty" aria-labelledby="reportsTitle">
@@ -605,11 +608,105 @@
       </div>
     </section>
 
-    <!-- ============ 05 KONTAKT ============ -->
+    <!-- ============ 05 POZNÁMKY ARCHITEKTA ============ -->
+    <section class="section" id="poznamky" aria-labelledby="notesTitle">
+      <div class="wrap">
+        <header class="section-head">
+          <div class="reveal">
+            <p class="kicker"><b>05</b><i></i><span lang="cs">Poznámky architekta</span><span lang="en">Architect’s notes</span></p>
+            <h2 class="h2" id="notesTitle">
+              <span lang="cs">Rozhodnutí, která se <em>vyplatí</em></span>
+              <span lang="en">Decisions that <em>pay off</em></span>
+            </h2>
+          </div>
+          <div class="reveal" style="--d:120ms">
+            <p class="lead">
+              <span lang="cs">Tři otázky, které řeším skoro v každém projektu. Stručně, se zdrojem – a s tím, jak stavět, dokud firma nemá Fabric ani Azure.</span>
+              <span lang="en">Three questions I face in almost every project. Brief, sourced — and how to build while a company has neither Fabric nor Azure.</span>
+            </p>
+          </div>
+        </header>
+
+        <div class="notes">
+          <article class="tool-card note-card spot reveal">
+            <p class="note-n">01</p>
+            <h3><span lang="cs">Import, DirectQuery, nebo Direct Lake?</span><span lang="en">Import, DirectQuery or Direct Lake?</span></h3>
+            <ul class="ai-list">
+              <li><span lang="cs"><b>Import</b> kopíruje data do modelu: nejrychlejší dotazy a plný DAX. Cenou je obnova – s Pro až 8× denně, na kapacitě (PPU, Premium, Fabric) až 48×.</span><span lang="en"><b>Import</b> copies data into the model: the fastest queries and full DAX. The price is refresh — up to 8 a day with Pro, up to 48 on capacity (PPU, Premium, Fabric).</span></li>
+              <li><span lang="cs"><b>DirectQuery</b> se ptá zdroje při každém kliknutí: data jsou aktuální, ale rychlost i limity určuje zdroj. Jen když je čerstvost opravdu nutná.</span><span lang="en"><b>DirectQuery</b> queries the source on every click: the data are current, but the source sets speed and limits. Only when freshness truly matters.</span></li>
+              <li><span lang="cs"><b>Direct Lake</b> (Fabric) čte tabulky Delta v OneLake bez importní obnovy. Varianta nad OneLake je doporučená pro nové modely a do DirectQuery nepřepíná; varianta nad SQL endpointem přepnout může.</span><span lang="en"><b>Direct Lake</b> (Fabric) reads Delta tables in OneLake without an import refresh. The OneLake flavour is recommended for new models and never falls back to DirectQuery; the SQL endpoint flavour can.</span></li>
+            </ul>
+            <p class="note-take"><b><span lang="cs">Závěr:</span><span lang="en">Takeaway:</span></b> <span lang="cs">výchozí volba je Import nad čistým hvězdicovým modelem. Až se data přestěhují do lakehouse, stejné tabulky půjdou do Direct Lake.</span><span lang="en">default to Import over a clean star schema. When the data move to a lakehouse, the same tables can switch to Direct Lake.</span></p>
+            <p class="note-src"><span lang="cs">Zdroje:</span><span lang="en">Sources:</span> <a href="https://learn.microsoft.com/power-bi/connect-data/refresh-scheduled-refresh" target="_blank" rel="noopener">Microsoft Learn – <span lang="cs">plánovaná obnova</span><span lang="en">scheduled refresh</span></a> · <a href="https://learn.microsoft.com/fabric/get-started/direct-lake-overview" target="_blank" rel="noopener">Microsoft Learn – Direct Lake</a></p>
+          </article>
+
+          <article class="tool-card note-card c-violet spot reveal" style="--d:90ms">
+            <p class="note-n">02</p>
+            <h3><span lang="cs">Kde má žít logika: SQL, Power Query, nebo DAX?</span><span lang="en">Where should logic live: SQL, Power Query or DAX?</span></h3>
+            <p class="note-quote"><span lang="cs">„Data transformujte tak daleko proti proudu, jak je to možné, a tak daleko po proudu, jak je to nutné.“ – Rocheova maxima</span><span lang="en">“Data should be transformed as far upstream as possible, and as far downstream as necessary.” — Roche’s maxim</span></p>
+            <ul class="ai-list">
+              <li><span lang="cs"><b>SQL a datový sklad:</b> spojení, čištění, historie a obchodní klíče – jednou pro všechny nástroje (Power BI, Qlik, Excel i AI agenta).</span><span lang="en"><b>SQL and the warehouse:</b> joins, cleansing, history and business keys — once, for every tool (Power BI, Qlik, Excel and an AI agent).</span></li>
+              <li><span lang="cs"><b>Power Query:</b> dokud sklad není (SharePoint, Excel) – a s ohledem na query folding.</span><span lang="en"><b>Power Query:</b> while there is no warehouse yet (SharePoint, Excel) — with query folding in mind.</span></li>
+              <li><span lang="cs"><b>DAX:</b> jen to, co závisí na filtrech – poměry, time intelligence, plnění plánu.</span><span lang="en"><b>DAX:</b> only what depends on filters — ratios, time intelligence, plan attainment.</span></li>
+            </ul>
+            <p class="note-take"><b><span lang="cs">Závěr:</span><span lang="en">Takeaway:</span></b> <span lang="cs">výpočet v DAX, který mohl být sloupcem v SQL, musí každý další nástroj spočítat znovu – a pokaždé trochu jinak.</span><span lang="en">a DAX calculation that could have been a SQL column has to be rebuilt by every other tool — each time slightly differently.</span></p>
+            <p class="note-src"><span lang="cs">Zdroj:</span><span lang="en">Source:</span> <a href="https://sqlbits.com/Sessions/Event22/Roches_Maxim_of_Data_Transformation" target="_blank" rel="noopener">SQLBits 2022 – Matthew Roche</a></p>
+          </article>
+
+          <article class="tool-card note-card c-gold spot reveal" style="--d:180ms">
+            <p class="note-n">03</p>
+            <h3><span lang="cs">Stavět dnes tak, aby šlo zítra do Fabricu</span><span lang="en">Build today so it moves to Fabric tomorrow</span></h3>
+            <ul class="ai-list">
+              <li><span lang="cs">Oddělit přípravu dat, sémantický model a reporty: jeden sdílený model, tenké reporty s živým připojením.</span><span lang="en">Separate data prep, the semantic model and reports: one shared model, thin reports with a live connection.</span></li>
+              <li><span lang="cs">Zdroje za parametry (server, cesta) – přechod ze SharePointu na lakehouse je pak změna parametru, ne přepis.</span><span lang="en">Sources behind parameters (server, path) — moving from SharePoint to a lakehouse becomes a parameter change, not a rewrite.</span></li>
+              <li><span lang="cs">Verzovat jako projekt Power BI (PBIP) v Gitu. Propojení workspace s Gitem potřebuje kapacitu Fabric, lokální projekt v GitHubu ale funguje už dnes.</span><span lang="en">Version it as a Power BI project (PBIP) in Git. Connecting a workspace to Git needs Fabric capacity, but a local project in GitHub works today.</span></li>
+              <li><span lang="cs">Copilot potřebuje kapacitu F2 nebo P1 a vyšší. Názvy, popisy a explicitní míry jdou ale připravit hned.</span><span lang="en">Copilot needs an F2 or P1 capacity or higher. Names, descriptions and explicit measures can be prepared right now.</span></li>
+            </ul>
+            <p class="note-take"><b><span lang="cs">Závěr:</span><span lang="en">Takeaway:</span></b> <span lang="cs">migrace pak znamená přesun úložiště, ne nový návrh.</span><span lang="en">migration then means moving storage, not a redesign.</span></p>
+            <p class="note-src"><span lang="cs">Zdroje:</span><span lang="en">Sources:</span> <a href="https://learn.microsoft.com/fabric/cicd/git-integration/git-get-started" target="_blank" rel="noopener">Microsoft Learn – <span lang="cs">integrace s Gitem</span><span lang="en">Git integration</span></a> · <a href="https://learn.microsoft.com/power-bi/create-reports/copilot-introduction" target="_blank" rel="noopener">Microsoft Learn – Copilot <span lang="cs">v Power BI</span><span lang="en">in Power BI</span></a></p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 06 O MNĚ A KONTAKT ============ -->
     <section class="section" id="kontakt" aria-labelledby="contactTitle">
       <div class="wrap">
+        <!-- O mně: text je obecný – upravte podle sebe. Fotka, životopis a certifikace se doplní v data/profile.js -->
+        <article class="about reveal" aria-labelledby="aboutTitle">
+          <div class="about-id">
+            <span class="avatar" id="avatar" aria-hidden="true"><span class="avatar-i">TV</span></span>
+            <div>
+              <p class="kicker"><b>06</b><i></i><span lang="cs">O mně</span><span lang="en">About me</span></p>
+              <h2 class="about-title" id="aboutTitle">Tomáš Vinter</h2>
+              <p class="about-role"><span lang="cs">Datový analytik na cestě k datové architektuře</span><span lang="en">Data analyst on the way to data architecture</span></p>
+            </div>
+          </div>
+          <div class="about-body">
+            <p class="about-text">
+              <span lang="cs">Stavím reporty v Power BI a Qliku, datové modely a datové sklady – a čím dál víc mě zajímá, jak data ve firmě tečou od zdroje až k rozhodnutí. Tohle portfolio to ukazuje prakticky: každý report má pod kapotou datový model, míry a zdůvodnění, proč je postavený právě tak.</span>
+              <span lang="en">I build Power BI and Qlik reports, data models and data warehouses — and I’m increasingly interested in how data flows through a company from source to decision. This portfolio shows it in practice: every report comes with its data model, measures and the reasoning behind its design.</span>
+            </p>
+            <dl class="about-facts">
+              <div><dt><span lang="cs">Zaměření</span><span lang="en">Focus</span></dt><dd>Power BI · Qlik Sense · SQL · <span lang="cs">datové modely</span><span lang="en">data models</span></dd></div>
+              <div><dt><span lang="cs">Teď se učím</span><span lang="en">Learning now</span></dt><dd>Microsoft Fabric · Azure · governance</dd></div>
+              <div><dt><span lang="cs">Prostředí</span><span lang="en">Environment</span></dt><dd>Microsoft 365 · Power BI Service · SharePoint</dd></div>
+            </dl>
+            <div class="about-certs" id="aboutCerts" hidden>
+              <p class="about-certs-t"><span lang="cs">Certifikace</span><span lang="en">Certifications</span></p>
+              <ul class="chips" id="aboutCertList"></ul>
+            </div>
+            <p class="about-cta" id="aboutCta" hidden>
+              <a class="btn btn-ghost" id="cvLink" href="#" target="_blank" rel="noopener">
+                <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-arrow-up-right"/></svg>
+                <span lang="cs">Životopis (PDF)</span><span lang="en">CV (PDF)</span>
+              </a>
+            </p>
+          </div>
+        </article>
+
         <div class="contact-card reveal">
-          <p class="kicker"><b>05</b><i></i><span lang="cs">Kontakt</span><span lang="en">Contact</span></p>
+          <p class="kicker"><b>07</b><i></i><span lang="cs">Kontakt</span><span lang="en">Contact</span></p>
           <h2 class="contact-title" id="contactTitle">
             <span lang="cs">Máte data, která by měla <em>mluvit</em>?</span>
             <span lang="en">Got data that should <em>speak</em>?</span>
@@ -618,23 +715,22 @@
             <span lang="cs">Ozvěte se – probereme report, datový model nebo celou datovou architekturu.</span>
             <span lang="en">Get in touch — let’s talk about a report, a data model or an entire data architecture.</span>
           </p>
-          <div class="contact-actions">
-            <!-- ZMĚŇTE: e-mail na dvou místech (href a data-email) -->
-            <a class="btn btn-primary" href="mailto:jmeno@example.com">
+          <!-- e-mail, LinkedIn a GitHub se doplní z data/profile.js (prázdné = skryté) -->
+          <div class="contact-actions" id="contactEmail" hidden>
+            <a class="btn btn-primary" id="mailLink" href="mailto:">
               <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-mail"/></svg>
               <span lang="cs">Napsat e-mail</span><span lang="en">Send an email</span>
             </a>
-            <button class="btn btn-ghost copy-btn" type="button" id="copyEmail" data-email="jmeno@example.com"
+            <button class="btn btn-ghost copy-btn" type="button" id="copyEmail" data-email=""
                     data-label-cs="Zkopírovat e-mail" data-label-en="Copy email address" aria-label="Zkopírovat e-mail">
               <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-copy"/></svg>
-              <span class="mono">jmeno@example.com</span>
+              <span class="mono" id="mailText"></span>
             </button>
           </div>
           <ul class="socials">
-            <!-- ZMĚŇTE: odkaz na váš LinkedIn profil -->
-            <li><a class="social" href="https://www.linkedin.com/in/vas-profil" target="_blank" rel="noopener">
+            <li id="liLinkedin" hidden><a class="social" id="linkedinLink" href="#" target="_blank" rel="noopener">
               <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-linkedin"/></svg>LinkedIn</a></li>
-            <li><a class="social" href="https://github.com/trane-creator" target="_blank" rel="noopener">
+            <li id="liGithub"><a class="social" id="githubLink" href="https://github.com/trane-creator" target="_blank" rel="noopener">
               <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-github"/></svg>GitHub</a></li>
           </ul>
         </div>

@@ -23,9 +23,12 @@
      link      odkaz na PDF nebo jinou stránku s reportem
      featured  true = velká karta (použije se první taková)
      sample    true = ukázkový report se štítkem „Ukázka“ – u vlastních reportů smažte
-     demo      interaktivní ukázka ze složky assets/js/demo/:
-               sales | qlik | finance | platform | agent | aiready
-               (u vlastních reportů vynechte – použije se obrázek, embed nebo odkaz)
+     viewer    interaktivní report přes celou obrazovku ze složky assets/js/pbi/reports/:
+               velmora | kargova | wattena | tervina | kavelo | linkora
+               (u vlastních reportů vynechte – použije se obrázek, embed nebo odkaz;
+               jak napsat nový, popisuje assets/js/pbi/README.md)
+     company   název firmy na kartě (u ukázek fiktivní firma)
+     brand     až 3 barvy firmy pro náhled karty, např. ["#0f6cbd", "#e8590c", "#2b8a3e"]
 
    Tip: text v uvozovkách nesmí obsahovat " (použijte „ “ nebo ').
    Za posledním polem i za posledním reportem čárka být může.
@@ -39,8 +42,8 @@ window.REPORTS = [
     year: 2026,
     tools: ['Power BI', 'DAX', 'Star schema', 'RLS'],
     summary: {
-      cs: 'Report ve stylu Power BI s křížovým filtrováním, rozbalovací maticí a pohledem pod kapotu: hvězdicový model se dvěma fakty a DAX míry včetně TREATAS.',
-      en: 'A Power BI–style report with cross-filtering, an expandable matrix and a look under the hood: a star schema with two fact tables and DAX measures including TREATAS.',
+      cs: 'Síť supermarketů ve stylu Power BI: tři stránky, křížové filtrování, rozbalovací matice a mapa krajů. Pod kapotou hvězdicový model se třemi fakty a DAX míry včetně TREATAS.',
+      en: 'A supermarket chain in Power BI style: three pages, cross-filtering, an expandable matrix and a region map. Under the hood: a star schema with three fact tables and DAX measures including TREATAS.',
     },
     details: [
       { cs: 'Klik na měsíc, region nebo kategorii přefiltruje ostatní vizuály', en: 'Click a month, region or category to cross-filter the other visuals' },
@@ -49,13 +52,15 @@ window.REPORTS = [
       { cs: 'Záložka DAX ukazuje hodnotu každé míry podle aktuálních filtrů', en: 'The DAX tab shows each measure’s value for the current filters' },
     ],
     metrics: [
-      { value: '2', label: { cs: 'faktové tabulky v jednom modelu', en: 'fact tables in one model' } },
-      { value: '6', label: { cs: 'DAX měr s vysvětlením', en: 'DAX measures, explained' } },
+      { value: '3', label: { cs: 'faktové tabulky v jednom modelu', en: 'fact tables in one model' } },
+      { value: '7', label: { cs: 'DAX měr s vysvětlením', en: 'DAX measures, explained' } },
     ],
     cover: 'line',
     featured: true,
     sample: true,
-    demo: 'sales',
+    viewer: 'velmora',
+    company: 'Velmora Market',
+    brand: ['#0f7b4f', '#e8771a', '#3d8fd1'],
   },
   {
     id: 'logistika-qlik',

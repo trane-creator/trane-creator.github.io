@@ -22,13 +22,17 @@ Web: **https://trane-creator.github.io**
 
 ## 2. Co doplnit hned na začátku
 
-| Co | Kde | Hledejte text |
+| Co | Kde | Jak |
 |---|---|---|
-| E-mail | `index.html` (sekce Kontakt, 3×) | `jmeno@example.com` |
-| LinkedIn | `index.html` (sekce Kontakt) | `vas-profil` |
-| Texty o vás | `index.html` (úvod, AI v reportingu, přístup, toolbox) | dvojice `<span lang="cs">` / `<span lang="en">` |
+| E-mail, LinkedIn, životopis (PDF), fotka, certifikace | `data/profile.js` | Vyplňte hodnoty v uvozovkách. Prázdná hodnota = prvek se na webu nezobrazí, takže nic nevisí napůl. |
+| Texty o vás | `index.html` (úvod, O mně, AI v reportingu, přístup, toolbox) | dvojice `<span lang="cs">` / `<span lang="en">` |
+| Poznámky architekta | `index.html`, sekce `id="poznamky"` | tři karty se zdroji – upravte nebo přidejte vlastní |
 | Štítky „právě se učím“ | `index.html` (toolbox) | `class="is-learning"` – smazáním se z čárkovaného štítku stane běžný |
 | Reporty | `data/reports.js` | viz kapitola 3 |
+
+`data/profile.js` se dá upravit přímo na GitHubu (ikona tužky). Fotku nahrajte do `assets/img/`
+a do pole `photo` napište cestu, např. `assets/img/foto.jpg`. Odkazy na LinkedIn a životopis
+musí začínat `https://` (nebo jde o cestu k souboru v repozitáři).
 
 Každý text na stránce je ve dvou jazycích vedle sebe:
 
@@ -68,25 +72,30 @@ Když report nemá obrázek, web vykreslí vlastní grafický náhled (pole `cov
 Ukázkové reporty mají `sample: true` a štítek „Ukázka“. Až přidáte vlastní, můžete ukázky smazat
 (nebo si je nechat jako ukázku dovedností – jsou označené jako ilustrační).
 
-### Interaktivní ukázky
+### Interaktivní reporty přes celou obrazovku
 
-Šest ukázek má pole `demo` – v detailu se místo obrázku spustí proklikatelný report:
+Šest ukázkových reportů má pole `viewer`. Po kliknutí na kartu se otevře report přes celou
+obrazovku jako v Power BI: stránky, slicery, panel Filtry, křížové filtrování, zobrazení
+jako tabulka, režim fokus a šuplík **Jak je to postavené** (datový model, kód, rozhodnutí).
 
-| `demo` | Co ukazuje |
-|---|---|
-| `sales` | Power BI report: křížové filtrování, matice, hvězdicový model, DAX |
-| `qlik` | Qlik Sense: asociativní výběry, set analysis, load skript s QVD |
-| `finance` | Plán vs. skutečnost: vodopád odchylek, gold vrstva skladu v T-SQL |
-| `platform` | Datová platforma dnes / Fabric / Azure: lineage, governance, migrace |
-| `agent` | Simulace AI agenta nad modelem: RLS, postup odpovědi, odmítnutí predikce |
-| `aiready` | Příprava dat pro AI: názvy, popisy, synonyma, čištění, testovací otázky |
+| `viewer` | Firma (fiktivní) | Co ukazuje |
+|---|---|---|
+| `velmora` | Velmora Market, síť supermarketů | Power BI: obchodní výkonnost, plán přes TREATAS, time intelligence |
+| `kargova` | Kargova Logistics, 3PL | Qlik Sense: asociativní výběry, OTIF, set analysis, load skript s QVD |
+| `wattena` | Wattena Energie | Náklady plán vs. skutečnost, vodopád odchylek, gold vrstva v T-SQL |
+| `tervina` | Tervina pojišťovna | Datová platforma: provoz, kvalita dat, governance, cesta do Fabricu |
+| `kavelo` | Kavelo, e-shop s kávou | Report s AI asistentem (simulace), RLS a odmítnutí mimo data |
+| `linkora` | Linkora, telekomunikace | Příprava dat pro AI: připravenost modelu, popisy, synonyma, testovací otázky |
 
-- Kód ukázek je v `assets/js/demo/`, ilustrační data generuje `assets/js/demo/data.js`
-  (vždy stejná čísla, žádná skutečná data). Vzhled je v `assets/css/demo.css`.
-- AI agent je **simulace v prohlížeči** – nevolá žádný jazykový model ani API a nepotřebuje klíč.
+- **Firmy i čísla jsou smyšlené** (generují se v prohlížeči, vždy stejná). Barvy reportů
+  odpovídají „značce“ každé firmy, loga nejsou.
+- Kód reportů je v `assets/js/pbi/reports/`, společný prohlížeč v `assets/js/pbi/`, vzhled
+  v `assets/css/pbi.css`. Jak napsat další report: `assets/js/pbi/README.md`.
+- Pole `brand` (až 3 barvy) obarví automatický náhled karty, pole `company` se ukáže na kartě.
+- AI asistent je **simulace v prohlížeči** – nevolá žádný jazykový model ani API a nepotřebuje klíč.
   Skutečný agent by potřeboval backend (např. Azure Functions + Azure OpenAI / Microsoft Foundry,
   nebo Fabric data agent); API klíč nikdy nepatří do statického webu.
-- Vlastní report bez pole `demo` funguje jako dřív (obrázek, odkaz, Power BI embed).
+- Vlastní report bez pole `viewer` funguje jako dřív (obrázek, odkaz, Power BI embed).
 
 **Když se reporty nezobrazí:** v `data/reports.js` je syntaktická chyba (chybějící čárka, závorka
 nebo uvozovka). Web to oznámí přímo v sekci Reporty.
@@ -110,13 +119,16 @@ nebo uvozovka). Web to oznámí přímo v sekci Reporty.
 index.html              obsah stránky (texty CS + EN)
 404.html                stránka pro neexistující odkaz
 data/reports.js         seznam reportů  ← sem přidáváte práci
+data/profile.js         kontakty, LinkedIn, životopis, fotka, certifikace
 assets/reports/         náhledy reportů (obrázky)
 assets/css/style.css    vzhled – barvy jsou nahoře v sekci TOKENY (světlý i tmavý režim)
 assets/js/              skripty (dashboard v úvodu, galerie, animace, jazyk, vzhled)
-assets/js/demo/         interaktivní ukázky reportů + ilustrační data
-assets/css/demo.css     vzhled interaktivních ukázek
+assets/js/pbi/          prohlížeč reportů ve stylu Power BI (dokumentace v README.md)
+assets/js/pbi/reports/  jednotlivé interaktivní reporty (jeden soubor = jeden report)
+assets/css/pbi.css      vzhled prohlížeče reportů
 assets/fonts/           písma Geist a JetBrains Mono (licence SIL OFL)
 assets/img/             ikona webu a náhledový obrázek pro sdílení (og.png)
+robots.txt, sitemap.xml pro vyhledávače (po větší změně obsahu upravte datum v sitemap.xml)
 .nojekyll               GitHub Pages použije soubory tak, jak jsou (bez Jekyllu)
 ```
 
@@ -132,8 +144,9 @@ akcent `--accent`, barvy vln v úvodu jsou `--wave-1` až `--wave-3`.
 - Bez frameworku, bez build kroku a bez cookies. Písma jsou uložená v repozitáři,
   takže web nevolá Google Fonts ani jiné externí služby.
 - Respektuje systémový světlý/tmavý režim a nastavení „omezit pohyb“. Volbu jazyka a vzhledu si pamatuje v prohlížeči.
-- Detail reportu má vlastní odkaz (`…/#r/id-reportu`), který lze poslat dál.
-- Vlny v úvodu kreslí `assets/js/ridges.js` (canvas). Při nastavení „omezit pohyb“ se nehýbou.
+- Detail reportu má vlastní odkaz (`…/#r/id-reportu`), který lze poslat dál. Esc nebo tlačítko zavřít ho ukončí.
+- Vlny v úvodu kreslí `assets/js/ridges.js` (canvas), plynulý přechod pod úvodem `assets/js/flow.js` (SVG).
+  Při nastavení „omezit pohyb“ se nehýbou.
 - Dřívější náhled čtyř stylů (Analytický, Editorial, Aurora, Nordic) zůstává v historii gitu
   jako commit `3275b98`: https://github.com/trane-creator/trane-creator.github.io/tree/3275b98
 - Licence písem: `assets/fonts/LICENSE-*.txt`. Ikona GitHubu vychází z Lucide (ISC).
