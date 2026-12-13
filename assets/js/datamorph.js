@@ -466,7 +466,7 @@ export function initDataMorph(root) {
       const ay = d.y + d.h / 2;
       const bx = left ? fact.x : fact.x + fact.w;
       const by = fact.y + fact.h * (top ? 0.3 : 0.7);
-      return { ax, ay, bx, by, c1x: ax + (bx - ax) * 0.55, c1y: ay, c2x: bx - (bx - ax) * 0.55, c2y: by, dir: left ? 1 : -1 };
+      return { ax, ay, bx, by, c1x: ax + (bx - ax) * 0.55, c1y: ay, c2x: bx - (bx - ax) * 0.55, c2y: by, dir: left ? 1 : -1, top };
     });
     model = { boxes: [fact, ...dims], links };
     // ostrý diagram: karty a vazby ve stejných souřadnicích jako body
@@ -491,9 +491,9 @@ export function initDataMorph(root) {
       e.endN.setAttribute('cx', f(L.bx));
       e.endN.setAttribute('cy', f(L.by));
       e.t1.setAttribute('x', f(L.ax + L.dir * 8));
-      e.t1.setAttribute('y', f(L.ay - 6));
+      e.t1.setAttribute('y', f(L.top ? L.ay - 6 : L.ay + 13));
       e.tN.setAttribute('x', f(L.bx - L.dir * 11));
-      e.tN.setAttribute('y', f(L.by - 7));
+      e.tN.setAttribute('y', f(L.top ? L.by + 15 : L.by - 5));
     });
     // přidělení částic: obrys karty, linka pod hlavičkou, řádky sloupců, pakety na vazbách, prach
     const ROWLEN = [0.72, 0.56, 0.64, 0.5, 0.6, 0.46];
