@@ -17,6 +17,7 @@
      metrics   max. 4 čísla „dopadu“: [ { value: "−70 %", label: { cs: "…", en: "…" } } ]
      image     náhled: cesta k obrázku, např. "assets/reports/prodeje.png"
                (bez obrázku se automaticky vykreslí grafický náhled)
+     imageDark náhled pro tmavý režim webu (nepovinné; bez něj se použije image)
      cover     typ automatického náhledu: line | bars | matrix | segments | model | map | list | chat | flow
      embed     odkaz z Power BI „Publikovat na web“ (https://app.powerbi.com/view?r=…)
                POZOR: takový report vidí kdokoli na internetu – jen veřejná/anonymizovaná data!
@@ -59,6 +60,8 @@ window.REPORTS = [
     featured: true,
     sample: true,
     viewer: 'velmora',
+    image: 'assets/reports/velmora-light.webp',
+    imageDark: 'assets/reports/velmora-dark.webp',
     company: 'Velmora Market',
     brand: ['#0f7b4f', '#e8771a', '#3d8fd1'],
   },
@@ -85,6 +88,8 @@ window.REPORTS = [
     cover: 'matrix',
     sample: true,
     viewer: 'kargova',
+    image: 'assets/reports/kargova-light.webp',
+    imageDark: 'assets/reports/kargova-dark.webp',
     company: 'Kargova Logistics',
     brand: ['#e8601a', '#2e86de', '#00a6a6'],
   },
@@ -111,6 +116,8 @@ window.REPORTS = [
     cover: 'bars',
     sample: true,
     viewer: 'wattena',
+    image: 'assets/reports/wattena-light.webp',
+    imageDark: 'assets/reports/wattena-dark.webp',
     company: 'Wattena Energie',
     brand: ['#24569c', '#e0a100', '#3fa7d6'],
   },
@@ -137,6 +144,8 @@ window.REPORTS = [
     cover: 'flow',
     sample: true,
     viewer: 'tervina',
+    image: 'assets/reports/tervina-light.webp',
+    imageDark: 'assets/reports/tervina-dark.webp',
     company: 'Tervina pojišťovna',
     brand: ['#4458b8', '#e4604f', '#1f9e78'],
   },
@@ -163,6 +172,8 @@ window.REPORTS = [
     cover: 'chat',
     sample: true,
     viewer: 'kavelo',
+    image: 'assets/reports/kavelo-light.webp',
+    imageDark: 'assets/reports/kavelo-dark.webp',
     company: 'Kavelo',
     brand: ['#6a2cff', '#e5307e', '#0096b8'],
   },
@@ -189,6 +200,8 @@ window.REPORTS = [
     cover: 'list',
     sample: true,
     viewer: 'linkora',
+    image: 'assets/reports/linkora-light.webp',
+    imageDark: 'assets/reports/linkora-dark.webp',
     company: 'Linkora',
     brand: ['#0057b8', '#d97000', '#2aa86c'],
   },

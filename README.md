@@ -65,8 +65,9 @@ Upravte obě verze, aby přepínač CS/EN dával smysl.
 
 5. **Commit changes**. Za 1–2 minuty je report na webu.
 
-Když report nemá obrázek, web vykreslí vlastní grafický náhled (pole `cover`: `line`, `bars`, `matrix`,
-`segments`, `model`, `map`, `list`, `chat`, `flow`).
+Pro tmavý režim webu můžete přidat i tmavou variantu: `imageDark: 'assets/reports/muj-report-dark.png'`
+(karta si obrázek přepne podle vzhledu). Když report nemá obrázek, web vykreslí vlastní grafický náhled
+(pole `cover`: `line`, `bars`, `matrix`, `segments`, `model`, `map`, `list`, `chat`, `flow`).
 
 Ukázkové reporty mají `sample: true` a štítek „Ukázka“. Až přidáte vlastní, můžete ukázky smazat
 (nebo si je nechat jako ukázku dovedností – jsou označené jako ilustrační).
@@ -90,7 +91,9 @@ jako tabulka, režim fokus a šuplík **Jak je to postavené** (datový model, k
   odpovídají „značce“ každé firmy, loga nejsou.
 - Kód reportů je v `assets/js/pbi/reports/`, společný prohlížeč v `assets/js/pbi/`, vzhled
   v `assets/css/pbi.css`. Jak napsat další report: `assets/js/pbi/README.md`.
-- Pole `brand` (až 3 barvy) obarví automatický náhled karty, pole `company` se ukáže na kartě.
+- Karty mají skutečné náhledy reportů ve světlé i tmavé variantě (`assets/reports/<report>-light.webp`,
+  `-dark.webp`). Reporty samotné mají světlý i tmavý režim – řídí se vzhledem webu a v liště je přepínač.
+- Pole `brand` (až 3 barvy) obarví automatický náhled karty, když chybí obrázek; pole `company` se ukáže na kartě.
 - AI asistent je **simulace v prohlížeči** – nevolá žádný jazykový model ani API a nepotřebuje klíč.
   Skutečný agent by potřeboval backend (např. Azure Functions + Azure OpenAI / Microsoft Foundry,
   nebo Fabric data agent); API klíč nikdy nepatří do statického webu.

@@ -74,6 +74,7 @@ function normalize(list) {
         tools: Array.isArray(r.tools) ? r.tools.map(String) : [],
         year: r.year || '',
         image: safeUrl(r.image),
+        imageDark: safeUrl(r.imageDark),
         embed: safeUrl(r.embed, true),
         link: safeUrl(r.link),
         featured: Boolean(r.featured),
@@ -97,9 +98,16 @@ function coverNode(report) {
   return svg;
 }
 
+const siteDark = () => document.documentElement.getAttribute('data-theme') === 'dark';
+
+/** Náhled karty: obrázek (u reportu s variantou pro tmavý režim podle vzhledu webu), jinak grafický náhled. */
 function thumb(report, alt = '') {
   if (!report.image) return coverNode(report);
-  const img = el('img', { src: report.image, alt, loading: 'lazy', decoding: 'async' });
+  const img = el('img', { src: siteDark() && report.imageDark ? report.imageDark : report.image, alt, loading: 'lazy', decoding: 'async' });
+  if (report.imageDark) {
+    img.dataset.light = report.image;
+    img.dataset.dark = report.imageDark;
+  }
   img.addEventListener('error', () => img.replaceWith(coverNode(report)), { once: true });
   return img;
 }
@@ -110,6 +118,11 @@ export function initGallery() {
   const stats = qs('#reportStats');
   const dialog = qs('#reportDialog');
   if (!grid || !filters || !dialog) return;
+
+  // náhledy karet se přepnou se vzhledem webu
+  document.addEventListener('themechange', () => {
+    for (const img of document.querySelectorAll('img[data-dark]')) img.src = siteDark() ? img.dataset.dark : img.dataset.light;
+  });
 
   const data = window.REPORTS;
   if (!Array.isArray(data)) {
