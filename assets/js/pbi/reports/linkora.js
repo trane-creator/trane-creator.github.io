@@ -655,7 +655,7 @@ const readiness = {
         return {
           label: T('Testovací otázky prošly', 'Test questions passed'),
           value: `${passed} ${L(T('z', 'of'))} ${QUESTIONS.length}`,
-          sub: all ? T('Model lze označit jako „Approved for Copilot“.', 'The model can be marked “Approved for Copilot”.') : T(`Selhává ${QUESTIONS.length - passed} – schválit pro Copilot až při ${QUESTIONS.length} z ${QUESTIONS.length}.`, `${QUESTIONS.length - passed} failing – approve for Copilot only at ${QUESTIONS.length} of ${QUESTIONS.length}.`),
+          sub: all ? T('Model je připraven pro Copilot.', 'The model is ready for Copilot.') : T(`Selhává ${QUESTIONS.length - passed} – označit za připravený pro Copilot až při ${QUESTIONS.length} z ${QUESTIONS.length}.`, `${QUESTIONS.length - passed} failing – mark ready for Copilot only at ${QUESTIONS.length} of ${QUESTIONS.length}.`),
           progress: { value: passed / QUESTIONS.length, target: 1, max: 1 },
         };
       },
@@ -1068,7 +1068,7 @@ const about = [
     blocks: [
       { p: T('Linkora je fiktivní český operátor mobilních a internetových služeb s 1,2 milionu zákazníků (předplacené karty, paušály, pevný internet; spotřebitelé i firmy). Firma chce pustit Copilot v Power BI a datové agenty nad svým sémantickým modelem. Report ukazuje, proč AI nad neupraveným modelem odpovídá špatně a které kroky přípravy to opraví.', 'Linkora is a fictional Czech mobile and internet operator with 1.2 million subscribers (prepaid, postpaid, home internet; consumer and business). The company wants to roll out Copilot in Power BI and data agents on its semantic model. The report shows why AI answers badly on an unprepared model and which preparation steps fix it.') },
       { h: T('Kdo report používá', 'Who uses it') },
-      { ul: [T('BI tým a datoví stewardi – co v modelu ještě chybí, než ho pustí AI.', 'The BI team and data stewards – what the model still lacks before AI gets it.'), T('Vlastník Copilotu ve firmě – zda model splňuje podmínku pro „Approved for Copilot“ (všech šest testů).', 'The Copilot owner – whether the model meets the bar for “Approved for Copilot” (all six tests).'), T('Vedení – obchodní přehled nad stejným modelem.', 'Leadership – the business overview on the same model.')] },
+      { ul: [T('BI tým a datoví stewardi – co v modelu ještě chybí, než ho pustí AI.', 'The BI team and data stewards – what the model still lacks before AI gets it.'), T('Vlastník Copilotu ve firmě – zda model splňuje podmínku pro „připraveno pro Copilot“ (všech šest testů).', 'The Copilot owner – whether the model meets the bar for “ready for Copilot” (all six tests).'), T('Vedení – obchodní přehled nad stejným modelem.', 'Leadership – the business overview on the same model.')] },
       { h: T('Jak report používat', 'How to use it') },
       {
         ul: [
@@ -1251,19 +1251,19 @@ IF (
     id: 'prep',
     title: T('Příprava pro AI', 'Prep data for AI'),
     blocks: [
-      { p: T('V Power BI Desktopu je na kartě Domů tlačítko „Prep data for AI“ (v náhledu; stejná volba je u sémantického modelu ve službě). Nastavení patří modelu, ne jednotlivé sestavě, a vyžaduje zapnuté Q&A pro model. Nabízí tři nástroje:', 'Power BI Desktop has a “Prep data for AI” button on the Home ribbon (in preview; the same option is on the semantic model in the service). The settings belong to the model, not to a single report, and need Q&A turned on for the model. It offers three tools:') },
+      { p: T('Power BI nabízí funkci „Prep data for AI“, kterou se model připravuje pro Copilot. Nastavení patří modelu, ne jednotlivé sestavě. Má tři části:', 'Power BI offers a “Prep data for AI” feature for getting a model ready for Copilot. The settings belong to the model, not to a single report. It has three parts:') },
       {
         kv: [
           [T('AI data schema', 'AI data schema'), T('Vyberete tabulky, sloupce a míry, se kterými smí Copilot při datových otázkách pracovat. Skrytá pole jsou ve výchozím stavu vynechaná. Neplatí, když Copilot tvoří stránku sestavy, hledá obsah nebo píše dotazy DAX – tehdy vidí celý model.', 'Choose the tables, columns and measures Copilot may use for data questions. Hidden fields are left out by default. It does not apply when Copilot creates a report page, searches or writes DAX queries – then it sees the whole model.')],
-          [T('AI instrukce', 'AI instructions'), T('Volný text s obchodním kontextem a pravidly (až 10 000 znaků). Jazykový model ho bere jako vodítko, dodržení není zaručené.', 'Free text with business context and rules (up to 10,000 characters). The language model treats it as guidance; compliance is not guaranteed.')],
+          [T('AI instrukce', 'AI instructions'), T('Volný text s obchodním kontextem a pravidly pro tento model. Jazykový model ho bere jako vodítko, dodržení není zaručené.', 'Free text with business context and rules for this model. The language model treats it as guidance; compliance is not guaranteed.')],
           [T('Ověřené odpovědi', 'Verified answers'), T('Vizuál spojený se spouštěcími frázemi (doporučeno 5–7). Na podobně položenou otázku vrátí Copilot právě tento vizuál; fráze lze přeformulovat, ne vyměnit míru nebo pole. Pole vizuálu musí být v modelu viditelná.', 'A visual tied to trigger phrases (5–7 recommended). For a similar question Copilot returns exactly that visual; phrases can be reworded, but not swapped for another measure or field. The visual’s fields must be visible in the model.')],
         ],
       },
-      { p: T('Hotový model může vlastník v nastavení sémantického modelu označit „Approved for Copilot“ (dříve „Prepped for AI“). Sestavy nad modelem označení dědí; u neschválených dat samostatný Copilot upozorní, že odpověď může mít nižší kvalitu.', 'Once ready, the owner can mark the model “Approved for Copilot” in the semantic model settings (formerly “Prepped for AI”). Reports on the model inherit it; for unapproved data the standalone Copilot warns that the answer may be lower quality.') },
+      { p: T('Copilot v Power BI vyžaduje placenou kapacitu Fabric F2 a vyšší nebo Power BI Premium P1 a vyšší; samotná licence Pro nebo PPU nestačí (Microsoft Learn: Copilot in Power BI). V tomto reportu je „připraveno pro Copilot“ interní pravidlo týmu: všech šest testů projde.', 'Copilot in Power BI needs a paid Fabric capacity F2 or higher, or Power BI Premium P1 or higher; Pro or PPU alone is not enough (Microsoft Learn: Copilot in Power BI). In this report “ready for Copilot” is the team’s own rule: all six tests pass.') },
       { h: T('Co zůstává práce v modelu', 'What stays model work') },
       {
         ul: [
-          T('Názvy, popisy a synonyma (lingvistické schéma sdílené s Q&A) – Prep data for AI je nenahrazuje.', 'Names, descriptions and synonyms (the linguistic schema shared with Q&A) – Prep data for AI does not replace them.'),
+          T('Názvy, popisy a synonyma – Prep data for AI je nenahrazuje.', 'Names, descriptions and synonyms – Prep data for AI does not replace them.'),
           T('Čisté hodnoty – mapovací tabulka v DWH nebo dataflow, ne opravy v DAX.', 'Clean values – a mapping table in the DWH or dataflow, not fixes in DAX.'),
           T('Explicitní míry a hvězdicové schéma s označenou tabulkou kalendáře.', 'Explicit measures and a star schema with a marked date table.'),
         ],
@@ -1272,7 +1272,7 @@ IF (
       { ul: INSTRUCTIONS },
       { h: T('Ověřené odpovědi v tomto modelu', 'Verified answers in this model') },
       { ul: VERIFIED },
-      { note: T('Microsoft sám uvádí, že instrukce neopraví chybné vztahy ani nevhodnou agregaci – to se musí vyřešit v modelu. Proto jsou instrukce a ověřené odpovědi v tomto reportu poslední krok, ne náhrada předchozích šesti.', 'Microsoft itself notes that instructions cannot fix wrong relationships or inappropriate aggregation – that has to be solved in the model. That is why instructions and verified answers are the last step here, not a substitute for the first six.') },
+      { note: T('Instrukce a ověřené odpovědi jsou pojistka, ne oprava: chybné vztahy, nevhodnou agregaci ani špinavé hodnoty nespraví. Proto jsou v tomto reportu posledním krokem, ne náhradou předchozích šesti.', 'Instructions and verified answers are a safety net, not a fix: they do not repair wrong relationships, inappropriate aggregation or dirty values. That is why they are the last step here, not a substitute for the first six.') },
     ],
   },
   {
@@ -1299,7 +1299,7 @@ IF (
           },
           {
             q: T('Testovací otázky jako regresní test', 'Test questions as a regression suite'),
-            a: T('Šest otázek s očekávanou odpovědí z měr se pouští po každé změně modelu. Označení „Approved for Copilot“ zapínáme až při 6 z 6; skóre je jen náš vážený kontrolní seznam, žádná metrika Microsoftu.', 'Six questions with expected answers from the measures run after every model change. “Approved for Copilot” is switched on only at 6 of 6; the score is just our weighted checklist, not a Microsoft metric.'),
+            a: T('Šest otázek s očekávanou odpovědí z měr se pouští po každé změně modelu. Model označíme za připravený pro Copilot až při 6 z 6; skóre je jen náš vážený kontrolní seznam, žádná metrika Microsoftu.', 'Six questions with expected answers from the measures run after every model change. The model counts as ready for Copilot only at 6 of 6; the score is just our weighted checklist, not a Microsoft metric.'),
           },
           {
             q: T('Skrýt v modelu, nebo jen vynechat z AI schématu', 'Hide in the model, or just leave out of the AI schema'),

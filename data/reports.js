@@ -167,16 +167,16 @@ window.REPORTS = [
     title: { cs: 'Data připravená pro AI', en: 'AI-ready data' },
     category: 'AI',
     year: 2026,
-    tools: ['Power BI', 'Prep data for AI', 'Data quality', 'Naming'],
+    tools: ['Power BI', 'Prep data for AI', 'Data quality', 'Star schema'],
     summary: {
-      cs: 'Proč AI v reportingu selhává a jak to opravit: názvy, popisy, synonyma, čisté hodnoty a explicitní míry. Testovací otázky ukážou rozdíl.',
-      en: 'Why AI in reporting fails and how to fix it: names, descriptions, synonyms, clean values and explicit measures. Test questions show the difference.',
+      cs: 'Zapínejte sedm kroků přípravy modelu a sledujte, jak se mění skóre, šest testovacích otázek i schéma, které AI dostane. Obchodní přehled operátora běží nad stejným modelem.',
+      en: 'Switch seven model-preparation steps on and off and watch the score, six test questions and the schema AI receives change. The operator’s business overview runs on the same model.',
     },
     details: [
       { cs: 'Sedm kroků přípravy modelu, každý jde zapnout a vypnout', en: 'Seven model preparation steps, each can be toggled' },
       { cs: 'Model očima AI: co dostane jako schéma před úpravami a po nich', en: 'The model as AI sees it: the schema it gets before and after' },
       { cs: 'Šest testovacích otázek – u neúspěšných i důvod, proč selhaly', en: 'Six test questions — failures come with the reason why' },
-      { cs: 'AI instrukce a ověřené odpovědi jako pojistka', en: 'AI instructions and verified answers as a safety net' },
+      { cs: 'Obchodní přehled s přepínačem srozumitelných a technických názvů', en: 'A business overview with a readable vs technical names switch' },
     ],
     metrics: [
       { value: '7', label: { cs: 'kroků přípravy', en: 'preparation steps' } },
@@ -184,6 +184,8 @@ window.REPORTS = [
     ],
     cover: 'list',
     sample: true,
-    demo: 'aiready',
+    viewer: 'linkora',
+    company: 'Linkora',
+    brand: ['#0057b8', '#d97000', '#2aa86c'],
   },
 ];
