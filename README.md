@@ -152,7 +152,7 @@ Při „omezit pohyb“ zůstane jen statický snímek reportu; animaci jde kdyk
   takže web nevolá Google Fonts ani jiné externí služby.
 - Respektuje systémový světlý/tmavý režim a nastavení „omezit pohyb“. Volbu jazyka a vzhledu si pamatuje v prohlížeči.
 - Detail reportu má vlastní odkaz (`…/#r/id-reportu`), který lze poslat dál. Esc nebo tlačítko zavřít ho ukončí.
-- Vlny v úvodu kreslí `assets/js/ridges.js` (canvas), plynulý přechod pod úvodem `assets/js/flow.js` (SVG).
+- Vlny v úvodu kreslí `assets/js/ridges.js` (canvas). Přechod pod úvodem (světelný horizont a věta, která se při scrollování rozsvěcuje slovo po slovu) je `assets/js/statement.js`; text věty je v `index.html` u `#statement`.
   Při nastavení „omezit pohyb“ se nehýbou.
 - Dřívější náhled čtyř stylů (Analytický, Editorial, Aurora, Nordic) zůstává v historii gitu
   jako commit `3275b98`: https://github.com/trane-creator/trane-creator.github.io/tree/3275b98

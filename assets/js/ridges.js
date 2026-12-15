@@ -114,7 +114,7 @@ export function initRidges(canvas) {
         ctx.strokeStyle = strokeFor(depth, 0.22 * colors.k);
         ctx.lineWidth = 7;
         ctx.stroke();
-        ctx.strokeStyle = strokeFor(depth, 1);
+        ctx.strokeStyle = strokeFor(depth, Math.min(1, 0.35 + 0.6 * colors.k)); // v tmavém vzhledu tlumeněji
         ctx.lineWidth = 1.8;
         ctx.stroke();
       } else {

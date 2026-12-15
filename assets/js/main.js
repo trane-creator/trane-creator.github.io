@@ -3,7 +3,7 @@
 import { qs, qsa, clamp, initReveal } from './util.js';
 import { setLang, getLang, ui } from './i18n.js';
 import { initRidges } from './ridges.js';
-import { initFlow } from './flow.js';
+import { initStatement } from './statement.js';
 import { initProfile } from './profile.js';
 import { initDataMorph } from './datamorph.js';
 import { initGallery } from './gallery.js';
@@ -194,7 +194,7 @@ safe('spotlight', initSpotlight);
 safe('profile', initProfile);
 safe('copy', initCopy);
 safe('ridges', () => initRidges(qs('#ridges')));
-safe('flow', () => initFlow(qs('#flow')));
+safe('statement', () => initStatement(qs('#statement')));
 safe('datamorph', () => initDataMorph(qs('#dataMorph')));
 safe('gallery', initGallery);
 safe('year', () => {

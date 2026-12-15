@@ -3,9 +3,11 @@
 //   1. surová data – rotující galaxie bodů a mezi nimi „špinavé“ hodnoty,
 //   2. datový model – body se slétnou do hvězdicového schématu a „zhmotní“ se v ostrý diagram
 //      (karty tabulek se sloupci, vazby 1:*), po vazbách tečou datové pakety do faktové tabulky,
-//   3. report – body shora dolů poskládají skutečný snímek reportu (barvy berou z obrázku),
-//      pak se ukáže ostrý snímek a klepnutím se otevře interaktivní report,
-//   4. rozhodnutí – body se slijí do klíčového čísla z reportu a k němu jedna věta.
+//   3. report – body shora dolů dopadají na místa snímku reportu (barvy berou z obrázku) a za nimi
+//      se odkrývá ostrý snímek; klepnutím se otevře interaktivní report,
+//   4. rozhodnutí – body se slijí do klíčového čísla z reportu, z nich vyroste ostré číslo a k němu věta.
+// Body jsou kulaté a po dopadu se „vpijí“ do ostrého obsahu (karta, snímek, číslo), takže hrubý
+// rastr z bodů nikdy nezůstane stát; na konci kroku se z obsahu zase vynoří a letí dál.
 // Respektuje „omezit pohyb“ (zůstane statický snímek), jde pozastavit a mimo obrazovku se nekreslí.
 
 import { clamp, reducedMotion } from './util.js';
@@ -42,8 +44,13 @@ const ACTS = [
     text: T('Z reportu jedna jasná odpověď – a podle ní další krok.', 'One clear answer from the report — and the next step that follows.'),
   },
 ];
-const SHOT_IN = 0.45; // s po doběhnutí bodů se ukáže ostrý snímek
 const SHOT_OUT = 0.8; // s před koncem aktu snímek zmizí
+// kolik sekund před koncem kroku se ostrý obsah rozpadne zpět na body (data, model, report, rozhodnutí)
+const RELEASE = [0, 0.35, SHOT_OUT, 0.55];
+const ABSORB = 0.42; // s, za jak dlouho se bod po dopadu vpije do ostrého obsahu
+// stav pozastavené scény po kliknutí na krok: s po doletu bodů (vše už je ostré)
+const PAUSE_AT = [0, 0.8, 1.45, 0.8];
+const TAU = Math.PI * 2;
 
 // Příběhy navazují na reporty z data/reports.js (pole viewer). Čísla odpovídají výchozímu
 // stavu reportu, který je na snímku – nic se tu nevymýšlí zvlášť.
@@ -241,15 +248,17 @@ export function initDataMorph(root) {
     g.append(svgEl('stop', { offset: '0', class: 'dm-ls-a' }), svgEl('stop', { offset: '1', class: 'dm-ls-b' }));
     defs.append(g);
     const path = svgEl('path', { class: 'dm-link', pathLength: '1', stroke: `url(#dmLink${k})` });
-    path.style.setProperty('--d', `${0.2 + k * 0.08}s`);
     const end1 = svgEl('circle', { class: 'dm-end dm-end-1', r: '2.6' });
     const endN = svgEl('circle', { class: 'dm-end dm-end-n', r: '2.6' });
     const t1 = svgEl('text', { class: 'dm-card-1' });
     t1.textContent = '1';
     const tN = svgEl('text', { class: 'dm-card-n' });
     tN.textContent = '*';
-    linkSvg.append(path, end1, endN, t1, tN);
-    return { g, path, end1, endN, t1, tN };
+    // celá vazba se rozsvítí najednou (třída is-on), až jsou ostré obě karty, které spojuje
+    const grp = svgEl('g', { class: 'dm-lg' });
+    grp.append(path, end1, endN, t1, tN);
+    linkSvg.append(grp);
+    return { g, grp, path, end1, endN, t1, tN, on: false };
   });
   modelEl.append(linkSvg);
   const ICON = {
@@ -261,11 +270,21 @@ export function initDataMorph(root) {
   const cards = [0, 1, 2, 3, 4].map((k) => {
     const el = document.createElement('div');
     el.className = `dm-tbl${k === 0 ? ' is-fact' : ''}`;
-    el.style.setProperty('--d', k === 0 ? '0s' : `${0.05 + k * 0.07}s`);
     el.innerHTML = `<div class="dm-tbl-h">${ICON.table}<b></b><span class="dm-tag"></span></div><div class="dm-tbl-b"></div>`;
     modelEl.append(el);
-    return { el, name: el.querySelector('b'), tag: el.querySelector('.dm-tag'), body: el.querySelector('.dm-tbl-b') };
+    return { el, name: el.querySelector('b'), tag: el.querySelector('.dm-tag'), body: el.querySelector('.dm-tbl-b'), on: false };
   });
+  // karta (nebo vazba) se zaostří ve chvíli, kdy na její obrys dopadnou body (časy počítá setDelays)
+  const setOn = (item, on) => {
+    if (item.on === on) return;
+    item.on = on;
+    (item.grp || item.el).classList.toggle('is-on', on);
+  };
+  function syncModel(at, dur) {
+    const on = model && model.on;
+    cards.forEach((c, k) => setOn(c, !!on && at >= on[k] && at < dur - RELEASE[1]));
+    linkEls.forEach((e, k) => setOn(e, !!on && at >= model.linkOn[k] && at < dur - RELEASE[1]));
+  }
   const field = (icon, text, cls) => {
     const f = document.createElement('span');
     f.className = `dm-f${cls ? ` ${cls}` : ''}`;
@@ -363,6 +382,7 @@ export function initDataMorph(root) {
   let gR; let gA; let gW; let gH; let gCol; // galaxie
   let lk; let lt; let lp; // vazba, pořadí v paketu a fáze paketu (model)
   let order; let depthBuf; let bucket; let tsz;
+  let land; // kdy se bod začne vpíjet do ostrého obsahu (čas kroku, s)
 
   function alloc(n) {
     N = n;
@@ -370,7 +390,7 @@ export function initDataMorph(root) {
     px = F(); py = F(); fx = F(); fy = F(); tx = F(); ty = F();
     ox = F(); oy = F(); vx = F(); vy = F();
     delay = F(); arc = F(); seed = F(); sizeK = F();
-    gR = F(); gA = F(); gW = F(); gH = F(); depthBuf = F(); tsz = F();
+    gR = F(); gA = F(); gW = F(); gH = F(); depthBuf = F(); tsz = F(); land = F();
     role = new Uint8Array(n); alv = new Uint8Array(n); gCol = new Uint8Array(n); lk = new Uint8Array(n); lt = new Uint8Array(n); lp = F();
     colA = new Uint16Array(n); colB = new Uint16Array(n);
     order = new Int32Array(n);
@@ -518,6 +538,7 @@ export function initDataMorph(root) {
         }
         const bx = model.boxes[ref];
         role[i] = 0;
+        lk[i] = ref; // u bodů karty: číslo karty (kvůli času, kdy se karta zaostří)
         let X;
         let Y;
         if (kind === 'outline') {
@@ -629,7 +650,7 @@ export function initDataMorph(root) {
         const t = clamp((dist - 6) / 110, 0, 1);
         X[i] = (cx + 0.5) * cw2;
         Y[i] = (cy + 0.5) * ch2;
-        S[i] = Math.max(1.2, Math.min(cw2, ch2) * (0.2 + 0.62 * Math.sqrt(t)));
+        S[i] = Math.max(1.2, Math.min(cw2, ch2) * (0.24 + 0.72 * Math.sqrt(t)));
         A[i] = t > 0.22 ? 0 : 1;
         const q = ((r >> 4) << 8) | ((g >> 4) << 4) | (b >> 4);
         let e = bins.get(q);
@@ -648,8 +669,11 @@ export function initDataMorph(root) {
     return p;
   }
 
-  // rozhodnutí: body v pravidelné mřížce vyplní klíčové číslo, zbytek se rozptýlí jako prach
+  // rozhodnutí: body v pravidelné mřížce vyplní klíčové číslo, zbytek se rozptýlí jako prach;
+  // stejné číslo se pak vykreslí i ostře (drawBig) – stejné písmo, velikost i poloha
+  let big = null;
   function layoutDecision(s) {
+    big = null;
     const str = tr(s.big);
     const W = Math.max(1, Math.round(sw));
     const H = Math.max(1, Math.round(sh));
@@ -665,6 +689,8 @@ export function initDataMorph(root) {
     octx.textBaseline = 'middle';
     octx.font = font(fs);
     octx.fillText(str, W / 2, H * 0.42);
+    const tw = octx.measureText(str).width;
+    big = { str, font: font(fs), x: W / 2, y: H * 0.42, x0: W / 2 - tw / 2, x1: W / 2 + tw / 2 };
     const d = octx.getImageData(0, 0, W, H).data;
     let area = 0;
     for (let k = 3; k < d.length; k += 4) if (d[k] > 140) area++;
@@ -715,6 +741,7 @@ export function initDataMorph(root) {
   let firstMove = true;
 
   function setDelays(k) {
+    const move = moveOf(k);
     for (let i = 0; i < N; i++) {
       let d;
       if (k === 0) d = rnd() * 0.6;
@@ -722,7 +749,21 @@ export function initDataMorph(root) {
       else if (k === 2) d = (ty[i] / sh) * 0.85 + rnd() * 0.08;
       else d = (tx[i] / sw) * 0.65 + rnd() * 0.2;
       delay[i] = clamp(d, 0, 1);
+      // okamžik dopadu (viz update: start = delay · 0,45 · move, let trvá 0,55 · move)
+      land[i] = delay[i] * move * 0.45 + move * 0.55 + 0.06;
     }
+    if (k !== 1 || !model) return;
+    // model: karta se zaostří, když na ni dopadá většina jejích bodů; body se vpijí až s ní
+    const sum = new Float64Array(5);
+    const cnt = new Float64Array(5);
+    for (let i = 0; i < N; i++) {
+      if (role[i] !== 0) continue;
+      sum[lk[i]] += land[i];
+      cnt[lk[i]]++;
+    }
+    model.on = Array.from(sum, (v, j) => (cnt[j] ? v / cnt[j] : move) - 0.12);
+    model.linkOn = [1, 2, 3, 4].map((j) => Math.max(model.on[0], model.on[j]) + 0.12);
+    for (let i = 0; i < N; i++) if (role[i] === 0) land[i] = Math.max(land[i], model.on[lk[i]] + 0.08);
   }
 
   function enterAct(k) {
@@ -749,8 +790,8 @@ export function initDataMorph(root) {
     setDelays(k);
     root.dataset.act = ACTS[k].key;
     setShot(false);
-    setBuilt(false);
-    if (paused) actStart = clock - moveOf(k) - (k === 2 ? SHOT_IN + 1 : k === 1 ? 0.8 : 0);
+    syncModel(-1, 0);
+    if (paused) actStart = clock - moveOf(k) - PAUSE_AT[k];
     syncTexts(true);
   }
   const moveOf = (k) => ACTS[k].move + (firstMove && k === 0 ? 0.8 : 0);
@@ -802,13 +843,14 @@ export function initDataMorph(root) {
     shot.classList.toggle('is-on', on);
   }
 
-  // okamžik, kdy body doletí a model se „zhmotní“ do ostrého diagramu
-  const revealAt = () => moveOf(1) + 0.15;
-  let built = false;
-  function setBuilt(on) {
-    if (on === built) return;
-    built = on;
-    root.classList.toggle('is-built', on);
+  // report: ostrý snímek se odkrývá shora dolů těsně za body, které na něj dopadají (--rv = čelo)
+  const frameEl = shot.querySelector('.dm-frame');
+  let rvLast = '';
+  function syncShot(at) {
+    const move = moveOf(2);
+    const rv = ai === 2 ? clamp((at - move * 0.55 - 0.1) / (move * 0.45 * 0.85), -0.1, 1.25) : 1.25;
+    const v = rv.toFixed(3);
+    if (v !== rvLast && frameEl) frameEl.style.setProperty('--rv', (rvLast = v));
   }
 
   function nextStory() {
@@ -822,8 +864,11 @@ export function initDataMorph(root) {
     const a = ACTS[ai];
     const at = clock - actStart;
     const dur = moveOf(ai) + a.hold;
-    if (ai === 1) setBuilt(at >= revealAt());
-    if (ai === 2) setShot(at > a.move + SHOT_IN && at < dur - SHOT_OUT);
+    if (ai === 1) syncModel(at, dur);
+    if (ai === 2) {
+      setShot(at > moveOf(2) * 0.55 && at < dur - SHOT_OUT);
+      syncShot(at);
+    }
     if (at < dur) return;
     firstMove = false;
     if (ai === 0) goTo(1);
@@ -974,76 +1019,122 @@ export function initDataMorph(root) {
     }
   }
 
+  /** Klíčové číslo v kroku Rozhodnutí: ostrý text, který se odkrývá zleva těsně za dopadajícími body. */
+  function drawBig(at, fade, spread) {
+    if (!big || fade <= 0.002) return;
+    const move = moveOf(3);
+    // čelo dopadu jako podíl šířky scény (viz setDelays: zpoždění ≈ x / šířka · 0,65 + 0,1)
+    const front = ((at - move * 0.55 - 0.12) / (move * 0.45) - 0.1) / 0.65;
+    if (front < -0.15) return;
+    const span = big.x1 - big.x0 || 1;
+    const g = ctx.createLinearGradient(big.x0, 0, big.x1, 0);
+    for (let j = 0; j <= 8; j++) {
+      const x = big.x0 + (span * j) / 8;
+      const av = clamp((front * sw - x) / (sw * 0.12) + 0.5, 0, 1) * fade;
+      const c = pal[8 + Math.round((j * 7) / 8)];
+      g.addColorStop(j / 8, `rgba(${c[0]},${c[1]},${c[2]},${av.toFixed(3)})`);
+    }
+    ctx.save();
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.globalAlpha = 1;
+    if (spread) {
+      ctx.translate(sw / 2, sh / 2 - heroP * 60);
+      ctx.scale(1 + spread, 1 + spread);
+      ctx.translate(-sw / 2, -sh / 2);
+    }
+    ctx.font = big.font;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = g;
+    ctx.fillText(big.str, big.x, big.y);
+    ctx.restore();
+  }
+
   function draw() {
     const d = dark();
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     const at = clock - actStart;
-    const a = ACTS[ai];
-    const hidden = ai === 2 && shotOn && at > a.move + SHOT_IN + 0.9;
-    if (!hidden) {
-      ctx.setTransform(dpr, 0, 0, dpr, offX * dpr, offY * dpr);
-      ctx.globalCompositeOperation = d ? 'lighter' : 'source-over';
-      ctx.globalAlpha = 1 - heroP * 0.85;
-      const nb = palStr.length;
-      counts.fill(0);
-      for (let i = 0; i < N; i++) {
-        const c = depthBuf[i] === -2 ? colA[i] : colB[i];
-        let lv = alv[i];
-        if (role[i] === 3 && depthBuf[i] !== -2) lv = depthBuf[i] > 0.15 ? 0 : depthBuf[i] > -0.25 ? 1 : 2;
-        const b = Math.min(nb - 1, c * 3 + lv);
-        bucket[i] = b;
-        counts[b + 1]++;
-      }
-      for (let b = 0; b < nb; b++) counts[b + 1] += counts[b];
-      starts.set(counts.subarray(0, nb));
-      for (let i = 0; i < N; i++) order[starts[bucket[i]]++] = i;
-      const base = sw < 480 ? 1.8 : 2.3;
-      const kAct = ai === 3 ? 1.12 : 1;
-      const spread = heroP * 0.7;
-      const scx = sw / 2;
-      const scy = sh / 2;
-      const baseA = 1 - heroP * 0.85;
-      // v kroku Model se kostra z bodů po „zhmotnění“ diagramu rozplyne (zůstanou pakety a prach)
-      const skelA = ai === 1 ? clamp(1 - (at - revealAt()) / 0.55, 0, 1) : 1;
-      const passes = ai === 1 ? 3 : 1;
-      for (let pass = 0; pass < passes; pass++) {
-        const ga = pass === 0 ? 1 : pass === 1 ? skelA : 0.4 + 0.6 * skelA;
-        if (ga <= 0.001) continue;
-        ctx.globalAlpha = baseA * ga;
-        for (let b = 0; b < nb; b++) {
-          const end = counts[b + 1];
-          let styled = false;
-          for (let k = counts[b]; k < end; k++) {
-            const i = order[k];
-            if (passes === 3 && (role[i] === 0 ? 1 : role[i] === 2 ? 2 : 0) !== pass) continue;
-            if (!styled) {
-              ctx.fillStyle = palStr[b];
-              styled = true;
+    const dur = moveOf(ai) + ACTS[ai].hold;
+    ctx.setTransform(dpr, 0, 0, dpr, offX * dpr, offY * dpr);
+    const spread = heroP * 0.7;
+    const baseA = 1 - heroP * 0.85;
+    // ke konci kroku se ostrý obsah zase rozpadne na body (rel 0 → 1), ty pak letí do dalšího kroku
+    const rel = ai === 0 ? 1 : clamp((at - (dur - RELEASE[ai])) / 0.32, 0, 1);
+    if (ai === 3) drawBig(at, baseA * (1 - rel), spread);
+
+    ctx.globalCompositeOperation = d ? 'lighter' : 'source-over';
+    const nb = palStr.length;
+    counts.fill(0);
+    for (let i = 0; i < N; i++) {
+      const c = depthBuf[i] === -2 ? colA[i] : colB[i];
+      let lv = alv[i];
+      if (role[i] === 3 && depthBuf[i] !== -2) lv = depthBuf[i] > 0.15 ? 0 : depthBuf[i] > -0.25 ? 1 : 2;
+      const b = Math.min(nb - 1, c * 3 + lv);
+      bucket[i] = b;
+      counts[b + 1]++;
+    }
+    for (let b = 0; b < nb; b++) counts[b + 1] += counts[b];
+    starts.set(counts.subarray(0, nb));
+    for (let i = 0; i < N; i++) order[starts[bucket[i]]++] = i;
+    // kulaté body (kruh má menší plochu než čtverec, proto o něco větší průměr)
+    const base = sw < 480 ? 2.05 : 2.6;
+    const kAct = ai === 3 ? 1.1 : 1;
+    const scx = sw / 2;
+    const scy = sh / 2;
+    // v kroku Model prach ustoupí, jakmile se zaostří faktová tabulka (zůstanou pakety)
+    const passes = ai === 1 ? 2 : 1;
+    const dustA = ai === 1 && model && model.on ? 1 - 0.6 * clamp((at - model.on[0]) / 0.8, 0, 1) * (1 - rel) : 1;
+    for (let pass = 0; pass < passes; pass++) {
+      ctx.globalAlpha = baseA * (pass === 0 ? 1 : dustA);
+      for (let b = 0; b < nb; b++) {
+        const end = counts[b + 1];
+        let open = false;
+        for (let k = counts[b]; k < end; k++) {
+          const i = order[k];
+          const ro = role[i];
+          if (passes === 2 && (ro === 2 ? 1 : 0) !== pass) continue;
+          let s = base * kAct * sizeK[i];
+          if (ro === 3 && depthBuf[i] > -2) s *= 0.7 + 0.25 * (depthBuf[i] + 1);
+          else if (ai === 2 && ro === 0 && depthBuf[i] > -2) s = tsz[i];
+          else if (ro === 1 && depthBuf[i] > -2) s = lt[i] === 0 ? 3.2 : 2.3;
+          if (ai > 0 && ro === 0) {
+            // dopadlý bod se vpije do ostrého obsahu (zmenší se do ztracena)
+            const u = (at - land[i]) / ABSORB;
+            if (u > 0) {
+              let v = u >= 1 ? 0 : 1 - u * u * (3 - 2 * u);
+              if (rel > v) v = rel;
+              s *= v;
             }
-            let s = base * kAct * sizeK[i];
-            if (role[i] === 3 && depthBuf[i] > -2) s *= 0.7 + 0.25 * (depthBuf[i] + 1);
-            else if (ai === 2 && role[i] === 0 && depthBuf[i] > -2) s = tsz[i];
-            else if (role[i] === 1 && depthBuf[i] > -2) s = lt[i] === 0 ? 3 : 2.2;
-            let X = px[i] + ox[i];
-            let Y = py[i] + oy[i];
-            if (spread) {
-              X += (X - scx) * spread;
-              Y += (Y - scy) * spread - heroP * 60;
-            }
-            ctx.fillRect(X - s / 2, Y - s / 2, s, s);
           }
+          if (s < 0.2) continue;
+          let X = px[i] + ox[i];
+          let Y = py[i] + oy[i];
+          if (spread) {
+            X += (X - scx) * spread;
+            Y += (Y - scy) * spread - heroP * 60;
+          }
+          if (!open) {
+            ctx.beginPath();
+            open = true;
+          }
+          const r = s / 2;
+          ctx.moveTo(X + r, Y);
+          ctx.arc(X, Y, r, 0, TAU);
+        }
+        if (open) {
+          ctx.fillStyle = palStr[b];
+          ctx.fill();
         }
       }
-      ctx.globalAlpha = 1;
-      ctx.globalCompositeOperation = 'source-over';
     }
+    ctx.globalAlpha = 1;
+    ctx.globalCompositeOperation = 'source-over';
     if (!lite) {
       bctx.clearRect(0, 0, bloom.width, bloom.height);
-      if (!hidden) bctx.drawImage(canvas, 0, 0, bloom.width, bloom.height);
+      bctx.drawImage(canvas, 0, 0, bloom.width, bloom.height);
     }
     // průběh kroku
-    const dur = moveOf(ai) + a.hold;
     stepBtns[ai].style.setProperty('--p', clamp(at / dur, 0, 1).toFixed(3));
   }
 

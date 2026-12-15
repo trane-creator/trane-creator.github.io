@@ -210,8 +210,15 @@
       </div>
     </section>
 
-    <!-- Přechod z úvodu do reportů: plynoucí vlny v barvách Aurory (assets/js/flow.js) -->
-    <div class="flow" id="flow" aria-hidden="true"></div>
+    <!-- Přechod z úvodu do obsahu: světelný horizont a věta, která se při scrollování rozsvěcuje
+         slovo po slovu (assets/js/statement.js). Text věty se mění tady. -->
+    <div class="statement" id="statement">
+      <div class="horizon" aria-hidden="true"><i class="horizon-glow"></i><i class="horizon-line"></i></div>
+      <p class="statement-text">
+        <span lang="cs">Méně grafů, <em>víc odpovědí</em>. Každý report začíná otázkou, na kterou má odpovědět – a&nbsp;končí rozhodnutím, které podle něj někdo udělá.</span>
+        <span lang="en">Fewer charts, <em>more answers</em>. Every report starts with the question it has to answer — and ends with a decision someone makes based on it.</span>
+      </p>
+    </div>
 
     <!-- ============ 01 REPORTY ============ -->
     <section class="section" id="reporty" aria-labelledby="reportsTitle">
