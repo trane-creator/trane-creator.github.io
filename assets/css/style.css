@@ -289,7 +289,8 @@ html[data-theme="light"] .i-sun { display: none; }
 }
 .kicker b {
   font-weight: 600;
-  background: var(--grad-text);
+  /* malé číslo: tmavší (ve tmavém režimu světlejší) konce přechodu, kontrast aspoň 4,5 : 1 */
+  background: linear-gradient(95deg, var(--cyan-ink), var(--violet-ink));
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
@@ -1732,7 +1733,8 @@ html.dialog-open { overflow: hidden; }
   aspect-ratio: 1;
   overflow: hidden;
   border-radius: 50%;
-  background: var(--grad-text);
+  /* sytější konce palety, aby bílé iniciály byly čitelné i ve tmavém režimu */
+  background: linear-gradient(135deg, var(--cyan), var(--violet));
   box-shadow: 0 14px 40px -14px color-mix(in oklab, var(--accent) 70%, transparent);
 }
 .avatar-i { color: #fff; font: 650 clamp(1.5rem, 1rem + 1.3vw, 2.15rem)/1 var(--font-sans); letter-spacing: -.03em; }
