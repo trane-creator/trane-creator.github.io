@@ -1403,10 +1403,14 @@ html.dialog-open { overflow: hidden; }
   color: var(--text);
 }
 
-.timeline { --p: 0; position: relative; margin: 0; padding: 0; list-style: none; }
+/* Čára osy leží vždy pod kroky: osa je samostatná vrstva (isolation) a čáry mají z-index -1.
+   Samotný z-index čtverečku nestačí – krok, který právě nabíhá (animace reveal), tvoří vlastní
+   vrstvu a čára by se přes něj vykreslila. */
+.timeline { --p: 0; position: relative; isolation: isolate; margin: 0; padding: 0; list-style: none; }
 .timeline::before, .timeline::after {
   content: "";
   position: absolute;
+  z-index: -1;
   left: 23.5px; top: 24px;
   width: 1px;
 }
