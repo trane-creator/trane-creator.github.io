@@ -279,8 +279,6 @@ html[data-theme="light"] .i-sun { display: none; }
   border: 1px solid var(--line-strong);
   border-radius: 999px;
   background: var(--glass-1);
-  -webkit-backdrop-filter: blur(12px);
-  backdrop-filter: blur(12px);
   font: 500 11px/1 var(--font-mono);
   letter-spacing: .16em;
   text-transform: uppercase;
@@ -312,12 +310,10 @@ html[data-theme="light"] .i-sun { display: none; }
   font-style: normal;
   font-weight: 640;
   background: var(--grad-text);
-  background-size: 200% 100%;
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
   color: transparent;
-  animation: shimmer 8s ease-in-out infinite alternate;
 }
 
 .lead {
@@ -372,8 +368,6 @@ html[data-theme="light"] .i-sun { display: none; }
   background: var(--glass-1);
   border-color: var(--line-strong);
   color: var(--text);
-  -webkit-backdrop-filter: blur(10px);
-  backdrop-filter: blur(10px);
 }
 @media (hover: hover) {
   .btn-primary:hover {
@@ -464,16 +458,16 @@ html[data-theme="light"] .i-sun { display: none; }
   padding: 0 10px;
   border: 1px solid var(--line-strong);
   border-radius: 999px;
-  background: var(--glass);
+  background: color-mix(in oklab, var(--surface) 86%, transparent);
   color: var(--text);
   font: 500 11.5px/1 var(--font-mono);
   letter-spacing: .03em;
   white-space: nowrap;
-  -webkit-backdrop-filter: blur(10px);
-  backdrop-filter: blur(10px);
 }
 .tag-sample { color: var(--violet-ink); border-color: color-mix(in oklab, var(--accent) 45%, transparent); }
-/* Pulzující tečka u interaktivních reportů */
+/* Pulzující tečka u interaktivních reportů. Vlna kolem ní mění jen transform a průhlednost,
+   takže ji skládá grafická karta a stránka se kvůli ní nepřekresluje. */
+.tag.is-live { position: relative; }
 .tag.is-live::before {
   content: "";
   width: 7px;
@@ -482,12 +476,23 @@ html[data-theme="light"] .i-sun { display: none; }
   margin-right: 7px;
   border-radius: 50%;
   background: var(--cyan);
-  box-shadow: 0 0 0 0 color-mix(in oklab, var(--cyan) 55%, transparent);
+}
+.tag.is-live::after {
+  content: "";
+  position: absolute;
+  left: 10px;
+  top: 50%;
+  width: 7px;
+  height: 7px;
+  margin-top: -3.5px;
+  border-radius: 50%;
+  background: color-mix(in oklab, var(--cyan) 55%, transparent);
+  pointer-events: none;
   animation: live-pulse 2.2s ease-out infinite;
 }
 @keyframes live-pulse {
-  0% { box-shadow: 0 0 0 0 color-mix(in oklab, var(--cyan) 55%, transparent); }
-  70%, 100% { box-shadow: 0 0 0 7px color-mix(in oklab, var(--cyan) 0%, transparent); }
+  0% { transform: scale(1); opacity: 1; }
+  70%, 100% { transform: scale(3); opacity: 0; }
 }
 
 /* ---------- 6. Navigace ---------- */
@@ -618,27 +623,40 @@ html[data-theme="light"] .i-sun { display: none; }
   -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 34%, #000 78%, transparent 100%);
   mask-image: linear-gradient(to bottom, transparent 0%, #000 34%, #000 78%, transparent 100%);
 }
-/* aurora: barevná záře, která se pomalu přelévá; při scrollování se posouvá */
+/* aurora: měkká barevná záře. Je statická a bez CSS filtru – rozmazaná animovaná vrstva přes
+   celý úvod byla na slabších počítačích nejdražší částí stránky; radiální přechody do průhledna
+   (s posunutým středem přechodu) jsou měkké samy o sobě. */
 .hero-glow {
+  /* sytější odstíny ve světlém vzhledu nahrazují dřívější filtr saturate() */
+  --g1: var(--au-1);
+  --g2: var(--au-2);
+  --g3: var(--au-3);
   position: absolute;
   inset: -25% -15% -10%;
   background:
-    radial-gradient(34% 42% at 18% 28%, var(--au-1), transparent 70%),
-    radial-gradient(32% 40% at 78% 18%, var(--au-2), transparent 70%),
-    radial-gradient(38% 34% at 56% 72%, var(--au-3), transparent 70%);
-  filter: blur(30px) saturate(140%);
-  translate: 0 calc(var(--hero-p, 0) * 140px);
-  animation: aurora-drift 22s ease-in-out infinite alternate;
+    radial-gradient(36% 44% at 18% 28%, var(--g1), 34%, transparent 74%),
+    radial-gradient(34% 42% at 78% 18%, var(--g2), 34%, transparent 74%),
+    radial-gradient(40% 36% at 56% 72%, var(--g3), 34%, transparent 74%),
+    radial-gradient(24% 34% at 87% 52%, color-mix(in srgb, var(--g1) 24%, transparent), 26%, transparent 74%);
 }
+[data-theme="light"] .hero-glow {
+  --g1: rgba(0, 180, 236, .34);
+  --g2: rgba(132, 76, 252, .31);
+  --g3: rgba(250, 78, 170, .26);
+}
+/* barevný disk (dřív rozmazaný kuželový přechod): azurová vpravo, fialová vlevo, růžová nahoře.
+   Vrstva pokrývá celou záři, aby se skvrny nikde neořízly o okraj. */
 .hero-glow::before {
   content: "";
   position: absolute;
-  inset: 12% 18% 22%;
-  border-radius: 50%;
-  background: conic-gradient(from 90deg at 50% 50%, var(--au-1), var(--au-2), var(--au-3), var(--au-1));
-  filter: blur(60px);
-  opacity: .75;
-  animation: aurora-spin 40s linear infinite;
+  inset: 0;
+  background:
+    radial-gradient(26.9% 33% at 65.4% 52.9%, var(--g1), 36%, transparent 76%),
+    radial-gradient(25.6% 30.4% at 34% 50.9%, var(--g2), 36%, transparent 76%),
+    radial-gradient(26.9% 25.1% at 44.9% 21.2%, var(--g3), 36%, transparent 76%),
+    radial-gradient(28.2% 22.4% at 69.2% 74%, color-mix(in srgb, color-mix(in srgb, var(--g1), var(--g2)) 70%, transparent), 32%, transparent 76%),
+    radial-gradient(19.2% 19.8% at 50.6% 40.4%, color-mix(in srgb, color-mix(in srgb, var(--g3), var(--g2)) 66%, transparent), 20%, transparent 70%);
+  opacity: .8;
 }
 /* světlo, které sleduje kurzor (--hx, --hy nastavuje motion.js) */
 .hero-bg::after {
@@ -670,8 +688,6 @@ html[data-theme="light"] .i-sun { display: none; }
   border: 1px solid var(--line-strong);
   border-radius: 999px;
   background: var(--glass-1);
-  -webkit-backdrop-filter: blur(10px);
-  backdrop-filter: blur(10px);
   font: 500 12px/1 var(--font-mono);
   letter-spacing: .05em;
   color: var(--text-2);
@@ -704,6 +720,7 @@ html[data-theme="light"] .i-sun { display: none; }
 /* slova nadpisu nabíhají jedno po druhém z rozostření */
 .hero-title .hw { display: inline-block; }
 .js .hero-title .hw { animation: hw-in 1.15s var(--ease-out) both; animation-delay: calc(var(--wi, 0) * 85ms + 200ms); }
+.js .hero-title .hw.anim-done { animation: none; }
 .swash {
   position: absolute;
   left: 2%; right: 4%;
@@ -749,7 +766,7 @@ html[data-theme="light"] .i-sun { display: none; }
 .hero-meta dd small { display: block; margin-top: 5px; font-size: 12.5px; font-weight: 450; line-height: 1.4; color: var(--text-3); }
 
 /* ---------- 8. Úvod: od dat k rozhodnutí (assets/js/datamorph.js) ---------- */
-.hero-visual { position: relative; padding: 12px 0 4px; translate: 0 calc(var(--hero-p, 0) * -40px); }
+.hero-visual { position: relative; padding: 12px 0 4px; }
 
 .dm { position: relative; display: grid; gap: 16px; margin: 0; }
 .dm > :not(canvas) { position: relative; z-index: 1; }
@@ -826,9 +843,7 @@ html[data-theme="light"] .i-sun { display: none; }
   padding: 8px 12px 8px 14px;
   border: 1px solid var(--glass-line);
   border-radius: 999px;
-  background: var(--glass-2);
-  -webkit-backdrop-filter: blur(14px) saturate(160%);
-  backdrop-filter: blur(14px) saturate(160%);
+  background: color-mix(in oklab, var(--surface) 88%, transparent);
   box-shadow: 0 14px 34px -18px rgba(10, 8, 40, .45);
   font-size: 12.5px;
   line-height: 1.2;
@@ -975,9 +990,7 @@ html[data-theme="light"] .i-sun { display: none; }
   padding: 9px 16px;
   border: 1px solid var(--glass-line);
   border-radius: 14px;
-  background: var(--glass-1);
-  -webkit-backdrop-filter: blur(10px);
-  backdrop-filter: blur(10px);
+  background: color-mix(in oklab, var(--surface) 82%, transparent);
   text-align: center;
   text-wrap: balance;
   font-size: clamp(13px, .7rem + .3vw, 15px);
@@ -1082,8 +1095,7 @@ html[data-theme="light"] .i-sun { display: none; }
   translate: -50% -50%;
   scale: calc(.3 + .7 * var(--hz)) 1;
   opacity: calc(var(--hz) * .95);
-  background: radial-gradient(50% 50% at 50% 50%, rgba(var(--wave-2), .34), rgba(var(--wave-1), .13) 46%, transparent 72%);
-  filter: blur(16px);
+  background: radial-gradient(50% 50% at 50% 50%, rgba(var(--wave-2), .32), rgba(var(--wave-1), .12) 42%, 58%, transparent 76%);
 }
 .statement-text {
   max-width: 17em;
@@ -1471,9 +1483,8 @@ html.dialog-open { overflow: hidden; }
   height: 80%;
   pointer-events: none;
   background:
-    radial-gradient(40% 50% at 18% 40%, color-mix(in oklab, var(--violet) 18%, transparent), transparent 70%),
-    radial-gradient(36% 46% at 84% 60%, color-mix(in oklab, var(--cyan) 16%, transparent), transparent 70%);
-  filter: blur(10px);
+    radial-gradient(42% 52% at 18% 40%, color-mix(in oklab, var(--violet) 18%, transparent), 30%, transparent 74%),
+    radial-gradient(38% 48% at 84% 60%, color-mix(in oklab, var(--cyan) 16%, transparent), 30%, transparent 74%);
 }
 
 /* cesta otázky: čtyři kroky se spojnicí */
@@ -1617,8 +1628,7 @@ html.dialog-open { overflow: hidden; }
   z-index: -1;
   width: 280px; height: 280px;
   border-radius: 50%;
-  background: radial-gradient(closest-side, color-mix(in oklab, var(--c) 32%, transparent), transparent);
-  filter: blur(8px);
+  background: radial-gradient(closest-side, color-mix(in oklab, var(--c) 32%, transparent), 40%, transparent);
   transition: transform 1.2s var(--ease-out), opacity .6s;
 }
 .tool-top { display: flex; align-items: center; gap: 14px; }
@@ -1668,11 +1678,9 @@ html.dialog-open { overflow: hidden; }
   inset: -30%;
   z-index: -2;
   background:
-    radial-gradient(30% 40% at 30% 30%, var(--au-1), transparent 70%),
-    radial-gradient(28% 36% at 70% 40%, var(--au-2), transparent 70%),
-    radial-gradient(34% 30% at 50% 80%, var(--au-3), transparent 70%);
-  filter: blur(30px);
-  animation: aurora-drift 26s ease-in-out infinite alternate;
+    radial-gradient(32% 42% at 30% 30%, var(--au-1), 34%, transparent 74%),
+    radial-gradient(30% 38% at 70% 40%, var(--au-2), 34%, transparent 74%),
+    radial-gradient(36% 32% at 50% 80%, var(--au-3), 34%, transparent 74%);
 }
 .contact-card .kicker { justify-content: center; margin-bottom: 26px; }
 .contact-title {
@@ -1852,22 +1860,15 @@ html.dialog-open { overflow: hidden; }
   }
 }
 
-/* úvod při odjezdu tiše ustoupí (ztmavne a popojede), zatímco se pod ním rozsvítí horizont;
-   --hero-p (0 → 1) nastavuje motion.js, při omezení pohybu zůstává 0 */
-.hero-copy { opacity: calc(1 - var(--hero-p, 0) * .95); translate: 0 calc(var(--hero-p, 0) * -48px); }
-.hero-visual { opacity: calc(1 - var(--hero-p, 0) * .9); }
+/* úvod při odjezdu tiše ustoupí (ztmavne a popojede), zatímco se pod ním rozsvítí horizont –
+   průhlednost a posun nastavuje motion.js přímo na .hero-copy a .hero-visual. Během odjezdu
+   mají obě části vlastní vrstvu, takže se při scrollování jen skládají a nepřekreslují. */
+.hero.is-leaving .hero-copy, .hero.is-leaving .hero-visual { will-change: opacity, translate; }
 
 @keyframes rise { to { opacity: 1; transform: none; } }
 @keyframes hw-in { from { opacity: 0; transform: translateY(.42em); filter: blur(12px); } }
 @keyframes rise-blur { from { opacity: 0; transform: translateY(22px); filter: blur(12px); } to { opacity: 1; transform: none; filter: none; } }
 @keyframes reveal { from { opacity: 0; translate: 0 34px; scale: .985; filter: blur(10px); } }
-@keyframes shimmer { from { background-position: 0% 50%; } to { background-position: 100% 50%; } }
-@keyframes aurora-drift {
-  0% { transform: translate3d(0, 0, 0) rotate(0deg) scale(1); }
-  50% { transform: translate3d(3%, -3%, 0) rotate(6deg) scale(1.08); }
-  100% { transform: translate3d(-3%, 2%, 0) rotate(-5deg) scale(1.03); }
-}
-@keyframes aurora-spin { to { transform: rotate(360deg); } }
 @keyframes flow-x { from { background-position: 100% 0; } to { background-position: -100% 0; } }
 @keyframes draw { to { stroke-dashoffset: 0; } }
 @keyframes pulse { 0% { transform: scale(.6); opacity: .9; } 100% { transform: scale(2.3); opacity: 0; } }
@@ -1876,6 +1877,28 @@ html.dialog-open { overflow: hidden; }
 @keyframes dlg-out { to { opacity: 0; transform: translateY(14px) scale(.985); } }
 @keyframes fade-in { from { opacity: 0; } }
 @keyframes fade-out { to { opacity: 0; } }
+
+/* ---------- Úsporný režim pro slabší zařízení (třída q-lite, assets/js/quality.js) ----------
+   Stejný vzhled bez nejdražších efektů: animace nabíhají bez rozmazání, horní lišta a pozadí
+   dialogů jsou plné místo skla, scéna nemá rozmazanou záři a vlny v pozadí stojí. */
+.q-lite .nav.is-scrolled, .q-lite .nav.is-open {
+  background: color-mix(in oklab, var(--bg) 94%, transparent);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.q-lite .rdialog::backdrop { -webkit-backdrop-filter: none; backdrop-filter: none; }
+.js.q-lite .hero-copy .hero-anim:not(.anim-done) { animation-name: rise; }
+.js.q-lite .hero-title .hw:not(.anim-done) { animation-name: hw-in-lite; }
+.js.q-lite .reveal.is-in:not(.anim-done) { animation-name: reveal-lite; }
+.js.q-lite .ai-flow.reveal.is-in:not(.anim-done) { animation-name: fade-in; }
+.js.q-lite .split .w > span, .js.q-lite .ai-flow.reveal .ai-step,
+.q-lite .dm-tbl, .q-lite .dm.is-live .dm-frame { filter: none; }
+.q-lite .dm-cap.is-swap > * { animation-name: dm-swap-lite; }
+.q-lite .ai-step + .ai-step::before, .q-lite .tag.is-live::after { animation: none; }
+.q-lite .tag.is-live::after { opacity: 0; }
+@keyframes hw-in-lite { from { opacity: 0; transform: translateY(.42em); } }
+@keyframes reveal-lite { from { opacity: 0; translate: 0 34px; scale: .985; } }
+@keyframes dm-swap-lite { from { opacity: 0; transform: translateY(6px); } }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {

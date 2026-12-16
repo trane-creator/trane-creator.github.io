@@ -46,6 +46,19 @@
       } catch (e) {
         d.setAttribute('data-theme', 'dark');
       }
+      /* Úsporný režim pro slabší zařízení (q-lite, viz assets/js/quality.js): málo paměti,
+         úspora dat, dřívější měření (platí 14 dní), nebo ruční volba ?quality=lite|full. */
+      try {
+        var q = /[?&]quality=(lite|full)\b/.exec(location.search);
+        var st = /^lite:(\d+)$/.exec(localStorage.getItem('quality') || '');
+        var n = navigator;
+        if (q && q[1] === 'full') {
+          localStorage.removeItem('quality');
+          d.className += ' q-full';
+        } else if (q || (st && Date.now() - st[1] < 12096e5) || n.deviceMemory <= 4 || (n.connection && n.connection.saveData)) {
+          d.className += ' q-lite';
+        }
+      } catch (e) { /* soukromé okno */ }
     })();
   </script>
   <script src="data/profile.js" defer></script>

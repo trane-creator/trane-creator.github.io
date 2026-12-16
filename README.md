@@ -154,6 +154,10 @@ Při „omezit pohyb“ zůstane jen statický snímek reportu; animaci jde kdyk
 - Detail reportu má vlastní odkaz (`…/#r/id-reportu`), který lze poslat dál. Esc nebo tlačítko zavřít ho ukončí.
 - Vlny v úvodu kreslí `assets/js/ridges.js` (canvas). Přechod pod úvodem (světelný horizont a věta, která se při scrollování rozsvěcuje slovo po slovu) je `assets/js/statement.js`; text věty je v `index.html` u `#statement`.
   Při nastavení „omezit pohyb“ se nehýbou.
+- Na slabších zařízeních se zapne úsporný režim (`assets/js/quality.js`, třída `q-lite`): podle nápovědy prohlížeče
+  (málo paměti, úspora dat) nebo když stránka po načtení nestíhá ~50 snímků za sekundu. Vzhled zůstává, jen animace
+  nabíhají bez rozmazání, scéna nemá rozmazanou záři a vlny v pozadí stojí. Prohlížeč si volbu pamatuje 14 dní;
+  ručně ji jde vynutit adresou `?quality=lite` nebo vypnout `?quality=full`.
 - Dřívější náhled čtyř stylů (Analytický, Editorial, Aurora, Nordic) zůstává v historii gitu
   jako commit `3275b98`: https://github.com/trane-creator/trane-creator.github.io/tree/3275b98
 - Licence písem: `assets/fonts/LICENSE-*.txt`. Ikona GitHubu vychází z Lucide (ISC).

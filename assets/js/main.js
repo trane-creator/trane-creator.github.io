@@ -8,6 +8,7 @@ import { initProfile } from './profile.js';
 import { initDataMorph } from './datamorph.js';
 import { initGallery } from './gallery.js';
 import { initMotion } from './motion.js';
+import { watchQuality } from './quality.js';
 
 const root = document.documentElement;
 
@@ -142,18 +143,6 @@ function initNav() {
   document.addEventListener('langchange', () => setOpen(menuBtn.getAttribute('aria-expanded') === 'true'));
 }
 
-/* ---------- Světlo pod kurzorem na kartách ---------- */
-function initSpotlight() {
-  document.addEventListener('pointermove', (e) => {
-    if (e.pointerType !== 'mouse') return;
-    const card = e.target instanceof Element ? e.target.closest('.spot') : null;
-    if (!card) return;
-    const r = card.getBoundingClientRect();
-    card.style.setProperty('--mx', `${e.clientX - r.left}px`);
-    card.style.setProperty('--my', `${e.clientY - r.top}px`);
-  }, { passive: true });
-}
-
 /* ---------- Kopírování e-mailu ---------- */
 let toastTimer = 0;
 function toast(message) {
@@ -190,13 +179,13 @@ safe('theme', initTheme);
 safe('nav', initNav);
 safe('motion', initMotion);
 safe('reveal', initReveal);
-safe('spotlight', initSpotlight);
 safe('profile', initProfile);
 safe('copy', initCopy);
 safe('ridges', () => initRidges(qs('#ridges')));
 safe('statement', () => initStatement(qs('#statement')));
 safe('datamorph', () => initDataMorph(qs('#dataMorph')));
 safe('gallery', initGallery);
+safe('quality', watchQuality);
 safe('year', () => {
   const y = qs('#year');
   if (y) y.textContent = String(new Date().getFullYear());

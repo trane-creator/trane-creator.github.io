@@ -1,13 +1,17 @@
 // „Datová krajina“ v pozadí úvodu – pomalu se vlnící hřebeny (canvas).
 // Linky mají barvy Aurory (--wave-1 až --wave-3), které se zleva doprava a podle hloubky
 // pomalu přelévají. Jedna linka svítí: insight, který vystoupí ze šumu.
-// Při omezení pohybu (prefers-reduced-motion) se vykreslí jen jednou, bez animace.
+// Vlnění je velmi pomalé, takže stačí 30 snímků za sekundu (polovina práce, na pohled stejné).
+// Při omezení pohybu (prefers-reduced-motion) a v úsporném režimu (quality.js) se vykreslí
+// jen jednou, bez animace.
 
 import { reducedMotion } from './util.js';
+import { isLite } from './quality.js';
 
 const LINES = 24;
 const POINTS = 120;
 const STOPS = 13; // body barevného přechodu na každé lince
+const FRAME = 1000 / 30 - 4; // ms mezi snímky (30 fps; rezerva na nepřesnost časovače)
 const seed = (n) => {
   const x = Math.sin(n * 12.9898) * 43758.5453;
   return x - Math.floor(x);
@@ -125,9 +129,11 @@ export function initRidges(canvas) {
     }
   }
 
+  const still = () => reducedMotion() || isLite();
+
   function resize() {
     const rect = canvas.getBoundingClientRect();
-    const dpr = Math.min(window.devicePixelRatio || 1, rect.width > 1600 ? 1.5 : 2);
+    const dpr = Math.min(window.devicePixelRatio || 1, rect.width > 1600 || isLite() ? 1.5 : 2);
     w = rect.width;
     h = rect.height;
     canvas.width = Math.max(1, Math.round(w * dpr));
@@ -136,12 +142,16 @@ export function initRidges(canvas) {
     draw(now());
   }
 
-  function frame() {
-    draw(now());
+  let lastDraw = 0;
+  function frame(t) {
+    if (t - lastDraw >= FRAME) {
+      lastDraw = t;
+      draw(now());
+    }
     raf = requestAnimationFrame(frame);
   }
   function play() {
-    if (running || reducedMotion() || !visible || document.hidden) return;
+    if (running || still() || !visible || document.hidden) return;
     running = true;
     raf = requestAnimationFrame(frame);
   }
@@ -162,6 +172,11 @@ export function initRidges(canvas) {
   document.addEventListener('themechange', () => {
     colors = readColors();
     draw(now());
+  });
+  // úsporný režim: vlny zůstanou stát v aktuální poloze, s nižším rozlišením
+  document.addEventListener('qualitychange', () => {
+    pause();
+    resize();
   });
 
   resize();

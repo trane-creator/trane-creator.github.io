@@ -12,6 +12,7 @@
 
 import { clamp, reducedMotion } from './util.js';
 import { getLang } from './i18n.js';
+import { isLite, setLite, tooSlow, frameSampler } from './quality.js';
 
 const T = (cs, en) => ({ cs, en });
 const tr = (v) => (v && typeof v === 'object' ? v[getLang()] ?? v.cs : v || '');
@@ -442,6 +443,7 @@ export function initDataMorph(root) {
   let sw = 0; let sh = 0; // scéna (CSS px)
   let offX = 0; let offY = 0; // scéna v souřadnicích plátna
   let cw = 0; let ch = 0; let dpr = 1;
+  let lite = isLite(); // úsporný režim (quality.js): bez záře, nižší rozlišení, méně bodů
   function measure() {
     const rr = root.getBoundingClientRect();
     const sr = scene.getBoundingClientRect();
@@ -450,13 +452,14 @@ export function initDataMorph(root) {
     sh = sr.height;
     offX = sr.left - cr.left;
     offY = sr.top - cr.top;
-    dpr = Math.min(2, window.devicePixelRatio || 1);
+    // v úsporném režimu nejvýš 1,5 (retina o 44 % méně pixelů, běžný notebook beze změny)
+    dpr = Math.min(lite ? 1.5 : 2, window.devicePixelRatio || 1);
     cw = cr.width;
     ch = cr.height;
     canvas.width = Math.round(cw * dpr);
     canvas.height = Math.round(ch * dpr);
-    bloom.width = Math.max(1, Math.round(cw / 4));
-    bloom.height = Math.max(1, Math.round(ch / 4));
+    bloom.width = lite ? 1 : Math.max(1, Math.round(cw / 4));
+    bloom.height = lite ? 1 : Math.max(1, Math.round(ch / 4));
     return rr.width > 0 && sw > 0;
   }
 
@@ -1142,21 +1145,21 @@ export function initDataMorph(root) {
   let raf = 0;
   let last = 0;
   let visible = true;
-  let lite = false;
-  let probe = 0;
-  let probeSum = 0;
+  // po 1,5 s běhu změří snímky scény; když zařízení nestíhá, přepne celou stránku do úsporného
+  // režimu (quality.js) – scéna pak vypne rozmazanou záři a sníží rozlišení
+  const probe = frameSampler();
+  let probeWarm = 1500;
+  let probeDone = false;
   function frame(now) {
     raf = 0;
     const t = now / 1000;
     const dt = last ? Math.min(0.05, t - last) : 1 / 60;
-    if (last && !lite && probe < 210) {
-      // po rozběhu změří 120 snímků; když zařízení nestíhá (< ~40 fps), vypne se rozmazaná záře
-      probe++;
-      if (probe > 90) probeSum += t - last;
-      if (probe === 210 && probeSum / 120 > 0.026) {
-        lite = true;
-        root.classList.add('is-lite');
-        bctx.clearRect(0, 0, bloom.width, bloom.height);
+    if (last && !lite && !probeDone) {
+      const ms = (t - last) * 1000;
+      if (probeWarm > 0) probeWarm -= ms;
+      else if (probe.add(ms)) {
+        probeDone = true;
+        if (tooSlow(probe.samples())) setLite('scene');
       }
     }
     last = t;
@@ -1172,8 +1175,19 @@ export function initDataMorph(root) {
     if (!raf && visible && !document.hidden) raf = requestAnimationFrame(frame);
   }
 
+  /* --- úsporný režim --- */
+  function goLite() {
+    if (lite) return;
+    lite = true;
+    root.classList.add('is-lite');
+    if (measure()) draw();
+  }
+  document.addEventListener('qualitychange', goLite);
+
   /* --- start --- */
-  alloc(clamp(Math.round((scene.clientWidth || 600) * 5), 1200, 3000));
+  // počet bodů podle šířky scény; o slabším zařízení víme předem → o 30 % méně bodů
+  alloc(clamp(Math.round((scene.clientWidth || 600) * (lite ? 3.5 : 5)), lite ? 900 : 1200, lite ? 2100 : 3000));
+  if (lite) root.classList.add('is-lite');
   buildPalette();
   measure();
   // začátek: body přiletí z celé šířky úvodu do galaxie
