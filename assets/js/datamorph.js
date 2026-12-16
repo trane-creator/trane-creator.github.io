@@ -129,6 +129,12 @@ const rnd = (() => {
 })();
 const gauss = () => (rnd() + rnd() + rnd() - 1.5) / 1.5;
 
+/** Barva z proměnné ve tvaru „R, G, B“ (např. --wave-1). */
+function rgbVar(cs, name, fallback) {
+  const parts = String(cs.getPropertyValue(name) || '').split(',').map((v) => parseFloat(v));
+  return parts.length === 3 && parts.every((v) => Number.isFinite(v)) ? parts : fallback;
+}
+
 function parseColor(str, fallback) {
   const s = String(str || '').trim();
   let m = s.match(/^#([0-9a-f]{6})$/i);
@@ -410,26 +416,30 @@ export function initDataMorph(root) {
   }
 
   /* --- paleta: základ podle vzhledu webu + barvy aktuálního reportu --- */
-  const BASE = 16; // 0 cyan, 1 violet, 2 magenta, 3 gold, 4 jádro, 5 text, 6 tlumená, 7 akcent, 8–15 přechod
+  const BASE = 16; // 0 mořská, 1 modrá, 2 nebeská, 3 zlatá, 4 jádro, 5 text, 6 tlumená, 7 akcent, 8–15 přechod
   let pal = [];
   let palStr = [];
   let reportPal = [];
   function buildPalette() {
     const cs = getComputedStyle(document.documentElement);
     const d = dark();
-    const cyan = parseColor(cs.getPropertyValue('--cyan'), [0, 144, 177]);
-    const violet = parseColor(cs.getPropertyValue('--violet'), [120, 80, 218]);
+    const cyan = parseColor(cs.getPropertyValue('--cyan'), [15, 157, 148]);
+    const violet = parseColor(cs.getPropertyValue('--violet'), [53, 80, 230]);
     const gold = parseColor(cs.getPropertyValue('--gold'), [201, 133, 16]);
-    const accent = parseColor(cs.getPropertyValue('--accent'), [122, 82, 230]);
-    const text = parseColor(cs.getPropertyValue('--text'), d ? [236, 238, 255] : [20, 22, 50]);
-    const muted = parseColor(cs.getPropertyValue('--text-3'), [93, 97, 132]);
-    const magenta = d ? [240, 106, 168] : [208, 62, 140];
-    const core = d ? [255, 255, 255] : [36, 28, 96];
+    const accent = parseColor(cs.getPropertyValue('--accent'), [47, 70, 216]);
+    const text = parseColor(cs.getPropertyValue('--text'), d ? [245, 245, 247] : [10, 22, 32]);
+    const muted = parseColor(cs.getPropertyValue('--text-3'), [86, 102, 114]);
+    // přechod nadpisu (--wave-1 → --wave-3, R, G, B): z něj je barevné číslo rozhodnutí a třetí
+    // barva galaxie (prostřední, nebesky modrá), aby scéna ladila s barevnými slovy
+    const w1 = rgbVar(cs, '--wave-1', d ? [143, 240, 222] : [12, 154, 144]);
+    const w2 = rgbVar(cs, '--wave-2', d ? [67, 184, 242] : [10, 120, 194]);
+    const w3 = rgbVar(cs, '--wave-3', d ? [91, 107, 255] : [51, 70, 224]);
+    const core = d ? [255, 255, 255] : [12, 30, 52];
     const grad = Array.from({ length: 8 }, (_, k) => {
       const t = k / 7;
-      return t < 0.5 ? mixRgb(cyan, violet, t * 2) : mixRgb(violet, magenta, (t - 0.5) * 2);
+      return t < 0.5 ? mixRgb(w1, w2, t * 2) : mixRgb(w2, w3, (t - 0.5) * 2);
     });
-    pal = [cyan, violet, magenta, gold, core, text, muted, accent, ...grad, ...reportPal];
+    pal = [cyan, violet, w2, gold, core, text, muted, accent, ...grad, ...reportPal];
     const A = d ? [1, 0.68, 0.36] : [0.95, 0.62, 0.32];
     palStr = [];
     for (const c of pal) for (const a of A) palStr.push(`rgba(${c[0]},${c[1]},${c[2]},${a})`);

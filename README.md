@@ -134,8 +134,10 @@ robots.txt, sitemap.xml pro vyhledávače (po větší změně obsahu upravte da
 .nojekyll               GitHub Pages použije soubory tak, jak jsou (bez Jekyllu)
 ```
 
-**Barvy:** v `assets/css/style.css` v sekci *2. Tokeny* (vzhled „Aurora“). Hlavní barva je `--cyan`,
-akcent `--accent`, barvy vln v úvodu jsou `--wave-1` až `--wave-3`.
+**Barvy:** v `assets/css/style.css` v sekci *2. Tokeny*. Paleta „Aqua & Luminous Blue“ vychází z barev roku 2027
+(Pantone Aqua Splash, WGSN Luminous Blue): mořská `--cyan`, zářivě modrá `--violet` (názvy zůstaly z dřívější
+palety), teplá zlatá `--gold` jako protipól, akcent `--accent`. Přechod v barevných slovech je `--grad-text`
+a jeho tři barvy (R, G, B) jsou `--wave-1` až `--wave-3` – berou si je i vlny, horizont a scéna v úvodu.
 
 **Scéna v úvodu** (`assets/js/datamorph.js`): tisíce bodů projdou čtyřmi kroky – surová data, datový model,
 report a rozhodnutí – a pak se příběh opakuje s dalším reportem. Snímky bere z `data/reports.js`

@@ -38,9 +38,9 @@ export function initRidges(canvas) {
     const cs = getComputedStyle(document.documentElement);
     return {
       palette: [
-        rgb(cs.getPropertyValue('--wave-1'), [0, 144, 177]),
-        rgb(cs.getPropertyValue('--wave-2'), [120, 80, 218]),
-        rgb(cs.getPropertyValue('--wave-3'), [214, 70, 140]),
+        rgb(cs.getPropertyValue('--wave-1'), [12, 154, 144]),
+        rgb(cs.getPropertyValue('--wave-2'), [10, 120, 194]),
+        rgb(cs.getPropertyValue('--wave-3'), [51, 70, 224]),
       ],
       k: parseFloat(cs.getPropertyValue('--wave-alpha')) || 1,
     };
