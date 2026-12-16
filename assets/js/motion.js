@@ -108,36 +108,14 @@ function initCardPointer() {
   });
 }
 
-/** Světlo v úvodu sleduje kurzor (--hx, --hy) a při scrollování úvod tiše ustoupí.
- *  Proměnné a styly se píšou jen na prvky, kterých se týkají (ne na celý úvod), a nejvýš
- *  jednou za snímek – přepočet stylů celého úvodu v každém snímku byl na slabších PC znát. */
+/** Při scrollování úvod tiše ustoupí. Styly se píšou jen na dva prvky, kterých se týkají
+ *  (ne na celý úvod), a nejvýš jednou za snímek – přepočet stylů celého úvodu v každém
+ *  snímku byl na slabších PC znát. */
 function initHero() {
   const hero = qs('.hero');
   if (!hero) return;
-  const bg = qs('.hero-bg', hero) || hero;
   const copy = qs('.hero-copy', hero);
   const visual = qs('.hero-visual', hero);
-
-  let mx = 0;
-  let my = 0;
-  let pointerQueued = false;
-  const movePointer = () => {
-    pointerQueued = false;
-    const r = hero.getBoundingClientRect();
-    bg.style.setProperty('--hx', `${Math.round(mx - r.left)}px`);
-    bg.style.setProperty('--hy', `${Math.round(my - r.top)}px`);
-  };
-  hero.addEventListener('pointermove', (e) => {
-    if (e.pointerType !== 'mouse' || reducedMotion()) return;
-    mx = e.clientX;
-    my = e.clientY;
-    if (!pointerQueued) {
-      pointerQueued = true;
-      requestAnimationFrame(movePointer);
-    }
-    hero.classList.add('is-pointer');
-  }, { passive: true });
-  hero.addEventListener('pointerleave', () => hero.classList.remove('is-pointer'));
 
   // odjezd z úvodu: text ztmavne a popojede, scéna o kousek méně (0 → 1 = výška úvodu)
   let heroH = hero.offsetHeight || 1;
